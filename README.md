@@ -22,7 +22,11 @@ Open the URL, create an account, sign in. On a phone use *Add to Home Screen*.
 
 ## Done when and Notes
 
-The task, each scope and each actionable have two optional fields, shown right on the Active task page: **Done when** (how you will know it is really done) and **Notes** (anything to remember next time). The physical action has neither. Tap a field to edit it in place; it saves as you type. When every scope is complete, an "Is it really done?" card shows your Done when lines and asks Yes (archive) or Not yet (add an actionable).
+The task, each scope and each actionable have two optional fields, shown right on the Active task page: **Done when** (how you will know it is really done) and **Notes** (anything to remember next time). The physical action has neither. Tap a field to edit it in place; it saves as you type.
+
+They are stored in the database, not inside the app state: run `supabase/notes.sql` once. Each field is one row in `item_notes`, every change is kept as a revision in `item_notes_history` (last 30), and a second device that edits the same field is merged, not overwritten. This device keeps a cache and a queue, so edits made offline are sent later. Without an account, they stay on this device until you sign in. Backups (Export / Restore) include them.
+
+When every scope is complete, an "Is it really done?" card shows your Done when lines and asks Yes (archive) or Not yet (add an actionable).
 
 ## 4. Background reminders (optional)
 
