@@ -1,6 +1,6 @@
 // Service worker: offline app shell, push reminders with action buttons, button clicks.
-const CACHE='htk-shell-v1';
-const SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const CACHE='htk-shell-v2';
+const SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','nudge-192.png','nudge-96.png','badge-96.png'];
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&&k.startsWith('htk-shell-'))await caches.delete(k);await clients.claim()})()));
@@ -14,7 +14,7 @@ self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){}
 e.waitUntil((async()=>{const cs=await clients.matchAll({type:'window',includeUncontrolled:true});
 if(d.tag!=='test'&&cs.some(c=>c.visibilityState==='visible'))return;
 const mx=Math.max(0,Math.min(4,(self.Notification&&Notification.maxActions)||2));
-const o={body:d.body||'',tag:d.tag,icon:'icon-192.png',badge:'icon-192.png',silent:!!d.silent,renotify:!!d.tag,requireInteraction:!!(d.data&&d.data.ri),vibrate:[200,100,200],data:Object.assign({id:d.tag},d.data||{})};
+const o={body:d.body||'',tag:d.tag,icon:'nudge-192.png',badge:'badge-96.png',silent:!!d.silent,renotify:!!d.tag,requireInteraction:!!(d.data&&d.data.ri),vibrate:[200,100,200],data:Object.assign({id:d.tag},d.data||{})};
 if(Array.isArray(d.actions)&&d.actions.length)o.actions=d.actions.slice(0,mx).map(a=>({action:String(a.action),title:String(a.title||'').slice(0,40)}));
 await self.registration.showNotification(d.title||'Reminder',o)})())});
 
