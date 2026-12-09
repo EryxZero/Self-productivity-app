@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Daily Habit Tracker</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0C1116">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B0C11">
 <style>
 /* ============================================================================
    Self-Productivity & Habit Tracker
@@ -382,8 +382,12 @@ textarea.inp{height:auto;min-height:60px;padding:12px 13px;line-height:1.5;resiz
 .bb:empty{display:none}
 
 /* ---- 7. rows & lists ---------------------------------------------------- */
-.hrow,.trow,.srow{
+.hrow,.trow{
   display:flex;align-items:center;gap:12px;
+  padding:12px 16px;min-height:62px;
+  border-top:1px solid var(--b-soft);
+}
+.srow{
   padding:12px 16px;min-height:62px;
   border-top:1px solid var(--b-soft);
 }
@@ -687,9 +691,22 @@ textarea.inp{height:auto;min-height:60px;padding:12px 13px;line-height:1.5;resiz
 
 /* ---- 12. TODAY DASHBOARD ------------------------------------------------ */
 .dash{display:grid;gap:20px}
+.dband{display:contents}
 .dhero{display:flex;align-items:center;gap:20px;padding:22px}
 .dhero .pc{flex:0 0 auto}
 .dhero .dhc{flex:1;min-width:0}
+.dh{margin:2px 0 16px}
+.dhmain{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.dhinfo{flex:1;min-width:0}
+.dhprog{flex:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:12px 14px;border-radius:var(--r-lg);background:var(--glass);border:1px solid var(--b)}
+.dhprog svg{display:block}
+.dhlab{font-size:var(--f-micro);letter-spacing:.1em;text-transform:uppercase;color:var(--m-2);font-weight:800;text-align:left}
+.dh h2{font-size:var(--f-h1);font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.15}
+.dsec-focus{order:1}
+.dsec-rem{order:2}
+.dsec-habits{order:3}
+.dsec-closed{order:4}
+.dsec-plan{order:5}
 .dnum{
   font-size:clamp(36px,10vw,54px);font-weight:800;letter-spacing:-.05em;line-height:1;margin:4px 0 6px;
   background:linear-gradient(135deg,#D3CCFF 0%,#8E7CF9 46%,#C77DFF 100%);
@@ -706,7 +723,7 @@ textarea.inp{height:auto;min-height:60px;padding:12px 13px;line-height:1.5;resiz
 .dtile .dl2{font-size:var(--f-micro);letter-spacing:.14em;text-transform:uppercase;color:var(--m-2);font-weight:800}
 .dtile b{display:block;font-size:27px;font-weight:800;letter-spacing:-.04em;margin:5px 0 2px;line-height:1.05}
 .dtile span{font-size:var(--f-xs);color:var(--m)}
-.dsec{display:grid;gap:11px}
+.dsec{display:grid;gap:11px;align-content:start}
 .dsech{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 .dsech h2{margin:0;font-size:var(--f-micro);letter-spacing:.16em;text-transform:uppercase;color:var(--m-2);font-weight:800}
 .dsech .m{font-size:var(--f-xs)}
@@ -855,8 +872,13 @@ input.pop{animation:pop-in2 .28s var(--e)}
   .island .tab{min-height:48px}
   .island .tab.sel{color:var(--ac)}
 
-  .dash{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}
-  .dash .wide{grid-column:1/-1}
+  .dash{display:flex;flex-direction:column;gap:18px}
+  .dband{display:grid;gap:18px 22px;align-items:start}
+  .dband1{grid-template-columns:minmax(270px,330px) minmax(0,1fr);align-items:center}
+  .dband2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr)}
+  .dband3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dband2 .dlist{max-height:336px;overflow-y:auto}
   .dhero{padding:26px 28px;gap:24px}
   .dnum{font-size:52px}
   .dtile b{font-size:30px}
@@ -888,10 +910,11 @@ input.pop{animation:pop-in2 .28s var(--e)}
   .hrow{padding:12px 16px}
   .trow{min-height:66px}
   .trow .g b{font-size:var(--f-body)}
-  .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:4px 0 18px;padding:0}
-  .dh h2{font-size:var(--f-dsp);font-weight:800;letter-spacing:-.035em;margin:0}
-  .dh>div:first-child{flex:1 1 auto}
-  .dh>.row{width:auto}
+  .dh{margin:2px 0 20px}
+  .dh h2{font-size:var(--f-dsp);letter-spacing:-.035em}
+  .dhmain{flex-direction:row;align-items:center;justify-content:space-between;gap:18px}
+  .dhprog{flex-direction:column;align-items:center;justify-content:center;gap:7px}
+  .dhlab{text-align:center}
   .subhd{display:grid;grid-template-columns:1fr 1fr;padding:8px 20px;font-size:var(--f-xs);color:var(--m-2);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
   .subhd span:last-child{color:var(--warn)}
   .sub{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px;background:none;border:0;border-top:1px solid var(--b-soft);border-radius:0;margin:0;padding:8px 20px}
@@ -914,7 +937,9 @@ input.pop{animation:pop-in2 .28s var(--e)}
 @media (min-width:1200px){
   #app{padding:0 64px 160px}
   .tb{margin:0 -64px 28px;padding:0 64px}
-  .dash{gap:22px 26px}
+  .dash{gap:20px 24px}
+  .dband{gap:20px 24px}
+  .dtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
 </style></head><body><div id="app"></div><div id="gate"></div><div id="modal"></div><div id="pop"></div>
@@ -947,8 +972,8 @@ tr:sv('<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l
 fl:sv('<path d="M12 21.6c3.3 0 6-2.6 6-5.9 0-4.3-4.1-6.2-3.8-11.9-2.4 1.2-3.7 3.4-3.7 5.6 0 1.2-.6 1.9-1.3 1.9-1 0-1.7-.9-1.7-2.2C6 10.4 6 12.6 6 15.6c0 3.3 2.7 5.9 6 5.9z"/>',16)
 };
 const tier=p=>p<50?'#F0645B':p<80?'#F2B84B':'#4FD38A';
-const ringG=(p,s,sw,txt,fs)=>{const r=(s-sw)/2,C=2*Math.PI*r,m=s/2,gid='rg'+Math.random().toString(36).slice(2,7);return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" role="img" aria-label="${p} percent"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A99BFF"/><stop offset="1" stop-color="#C77DFF"/></linearGradient></defs><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="${sw}"/>${p>0?`<circle class="rg" cx="${m}" cy="${m}" r="${r}" fill="none" stroke="url(#${gid})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${m} ${m})"/>`:''}${txt?`<text x="${m}" y="${m+fs*.35}" font-size="${fs}" font-weight="800" fill="#F1F2F7" text-anchor="middle">${txt}</text>`:''}</svg>`};
-function ring(p,s,sw,txt,fs,c){const r=(s-sw)/2,C=2*Math.PI*r,m=s/2,g=!c&&p>=80;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" class="${g?'gl':''}" role="img" aria-label="${p} percent" style="flex:none;overflow:visible${g?';filter:drop-shadow(0 0 7px #4ADE9B)':''}"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="${sw}"/>${p>0?`<circle class="rg" cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${c||tier(p)}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${m} ${m})"/>`:''}${txt?`<text x="${m}" y="${m+fs*.35}" font-size="${fs}" font-weight="800" fill="#F1F2F7" text-anchor="middle">${txt}</text>`:''}${g?`<path d="M${s-2} -3l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#D6FBE5"/>`:''}</svg>`}
+const ringG=(p,s,sw,txt,fs,tc)=>{const r=(s-sw)/2,C=2*Math.PI*r,m=s/2,gid='rg'+Math.random().toString(36).slice(2,7);return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" role="img" aria-label="${p} percent"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A99BFF"/><stop offset="1" stop-color="#C77DFF"/></linearGradient></defs><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="${sw}"/>${p>0?`<circle class="rg" cx="${m}" cy="${m}" r="${r}" fill="none" stroke="url(#${gid})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${m} ${m})"/>`:''}${txt?`<text x="${m}" y="${m+fs*.35}" font-size="${fs}" font-weight="800" fill="${tc||'#F1F2F7'}" text-anchor="middle">${txt}</text>`:''}</svg>`};
+function ring(p,s,sw,txt,fs,c,tc){const r=(s-sw)/2,C=2*Math.PI*r,m=s/2,g=!c&&p>=80;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" class="${g?'gl':''}" role="img" aria-label="${p} percent" style="flex:none;overflow:visible${g?';filter:drop-shadow(0 0 7px #4ADE9B)':''}"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="${sw}"/>${p>0?`<circle class="rg" cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${c||tier(p)}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${m} ${m})"/>`:''}${txt?`<text x="${m}" y="${m+fs*.35}" font-size="${fs}" font-weight="800" fill="${tc||'#F1F2F7'}" text-anchor="middle">${txt}</text>`:''}${g?`<path d="M${s-2} -3l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#D6FBE5"/>`:''}</svg>`}
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>dk(new Date()),wdi=()=>(new Date().getDay()+6)%7;
 function weekDates(o){const d=new Date();d.setDate(d.getDate()-wdi()+o*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
 const due=(h,d)=>{const r=h.rep||'days';if(r=='daily')return true;if(r=='every'){const a=new Date((h.start||dk(d))+'T00:00:00'),b=new Date(dk(d)+'T00:00:00');return b>=a&&Math.round((b-a)/864e5)%Math.max(1,h.every||1)===0}return(h.days||[0,1,2,3,4,5,6]).includes((d.getDay()+6)%7)};
@@ -1016,7 +1041,7 @@ const left=`<div class="card"><div class="row sp pad"><div><b>Closed list</b><di
 <div class="card"><div class="row" style="padding:6px 6px 6px 10px"><div class="row trow" style="border:0;flex:1;min-height:50px" data-a="togOpen">${UI.open?I.dn:I.rt}<div class="g"><b class="h">Open list</b><span class="m">${op.length} tasks · no limit</span></div>${rev?`<span class="pill">${rev} to review</span>`:''}</div><button class="ib" data-a="addT" aria-label="Add task to Open list">${I.pl}</button></div>${UI.open?(cl.length>=CAP?'<div class="m pad" style="border-top:1px solid var(--b)">Closed list is full: swapping in sends one task back here</div>':'')+OLB(op):''}</div>`;
 let d=`<div class="card pad" style="text-align:center"><b class="ct">No active task</b><p class="m" style="margin:8px 0 ${cl.length&&!DT()?'14px':'0'}">${cl.length?(DT()?'Choose one task from the Closed list on the left.':'Choose one task from your Closed list to work on.'):'Your Closed list is empty. Swap a task in from the Open list.'}</p>${cl.length&&!DT()?'<button class="pb fill" data-a="tsub2" data-t="lists">Choose from Closed list</button>':''}</div>`;
 if(t){const p=prog(t),a=actv(t),bl=t.scopes.filter(s=>s!==a&&!sdone(s)),dn=t.scopes.filter(sdone);
-d=`<div class="row sp dh"><div><h2 class="h"><button class="rn" data-a="tedit" data-id="${t.id}" aria-label="Rename ${esc(t.name)}">${esc(t.name)}</button></h2><span class="m">In the Closed list · ${t.scopes.length} scopes · ${subsOf(t).length} actionables</span><div class="pcrow"><span class="m">Category</span><button class="dd" data-a="khdd" data-k="cat" aria-haspopup="dialog"><span class="dv">${tcat(t)?esc(tcat(t).name):'None'}</span>${I.dn}</button><span class="m">Priority</span><button class="dd" data-a="khdd" data-k="pri" aria-haspopup="dialog"><span class="dv">${PL[tpri(t)]}</span>${I.dn}</button></div>${fxBlock('t',t.id,'',false)}</div><div class="row"><b style="font-size:34px;color:${tier(p)}">${p}%</b>${ring(p,60,7,'',0)}</div></div>${ready(t)?doneCheck(t):''}<div class="row sp" style="margin-bottom:8px"><b>Active scope</b>${DT()?'<span class="m">One at a time</span>':`<button class="pb add" data-a="addS">${I.pl} Add Scope</button>`}</div>${a?scopeCard(t,a,1):'<div class="card pad m">No active scope. Make one active from the backlog.</div>'}
+d=`<div class="dh"><div class="dhmain"><div class="dhinfo"><h2 class="h"><button class="rn" data-a="tedit" data-id="${t.id}" aria-label="Rename ${esc(t.name)}">${esc(t.name)}</button></h2><span class="m">In the Closed list · ${t.scopes.length} scopes · ${subsOf(t).length} actionables</span><div class="pcrow"><span class="m">Category</span><button class="dd" data-a="khdd" data-k="cat" aria-haspopup="dialog"><span class="dv">${tcat(t)?esc(tcat(t).name):'None'}</span>${I.dn}</button><span class="m">Priority</span><button class="dd" data-a="khdd" data-k="pri" aria-haspopup="dialog"><span class="dv">${PL[tpri(t)]}</span>${I.dn}</button></div></div><div class="dhprog">${ring(p,78,8,p+'%',21,null,tier(p))}<span class="dhlab">of this task done</span></div></div>${fxBlock('t',t.id,'',false)}</div>${ready(t)?doneCheck(t):''}<div class="row sp" style="margin-bottom:8px"><b>Active scope</b>${DT()?'<span class="m">One at a time</span>':`<button class="pb add" data-a="addS">${I.pl} Add Scope</button>`}</div>${a?scopeCard(t,a,1):'<div class="card pad m">No active scope. Make one active from the backlog.</div>'}
 <div class="bc"><div class="card"><div class="row pad"><b>Backlog</b><span class="pill">${bl.length}</span><span class="m">Hidden from Today until you pick one</span></div>${bl.map(s=>`<div class="row srow"><span style="flex:1"><button class="rn" data-a="renS" data-s="${s.id}" aria-label="Rename ${esc(s.name)}">${esc(s.name)}</button> <span class="m">· ${s.subs.length} actionables</span></span><button class="pb" data-a="mkAct" data-s="${s.id}">Make active</button></div>${fxBlock('s',s.id,'',true,'fxpv')}`).join('')}</div>${dn.length?`<div class="card"><div class="row pad"><b>Completed</b><span class="pill">${dn.length}</span></div>${dn.map(compRow).join('')}</div>`:''}</div>${DT()?`<button class="btn" data-a="addS">${I.pl} Add Scope</button>`:''}`}
 const cap=`<div class="cap"><button class="tab${UI.tsub=='active'?' sel':''}" data-a="tsub2" data-t="active" aria-label="Active task">${I.tod} Active task</button><button class="tab${UI.tsub!='active'?' sel':''}" data-a="tsub2" data-t="lists" aria-label="Open and Closed lists">${I.lst} Lists</button></div>`;
 return DT()?head('Tasks')+`<div class="tgrid"><div>${left}</div><div>${d}</div></div>`:head('Tasks',cap)+(UI.tsub=='active'?`<div>${d}</div>`:`<div>${left}</div>`)}
@@ -1155,7 +1180,7 @@ hyg:{what:'Keeps your lists tidy without moving anything on its own.',how:'Edit 
 scp:{what:'Finds Closed list tasks with no scope, or scopes with no actionable.',how:'Edit the check time and both messages.',why:'A task with no scope cannot be started. This catches the gap while you are still planning.',ex:'Move to the new apartment has no scope. Next: add Scope A.'}};
 const SAMPLE_H=['Read','Stretch','Walk','Journal','Plan tomorrow','Drink 2 L water'];
 const SAMPLE_T={ritm:'Launch portfolio site',hyg:'Study for finals',scp:'Move to the new apartment'};
-function ensureNT(){const n=S.nt=S.nt||{};n.g=Object.assign({cap:4,pri:['etp','hab','tsk'],qs:'23:00',qe:'06:00',focus:1,learn:3,snz:15,bd:'Done',bs:'Snooze',bk:'Skip today',tone:'direct',snd:1,vol:60,chime:'bell',bgSound:1,bgHours:48,ppon:1,pcap:40},n.g);n.f=n.f||{};FD.forEach(d=>{const df=JSON.parse(JSON.stringify(d[4]));n.f[d[0]]=Object.assign(df,n.f[d[0]]);const f=n.f[d[0]];if(!Array.isArray(f.btns))f.btns=df.btns;f.btns.forEach((b,i)=>{b.id=b.id||'b'+i});});{const w=n.f.scp;if(w&&w.w2)w.w2=w.w2.replace(/sub-assets/g,'actionables').replace(/sub-asset/g,'actionable').replace(' and its physical action','')}if(!n.mig1){['hyg','scp'].forEach(k=>{if(n.f[k]&&n.f[k].ch=='badge')n.f[k].ch='both'});n.mig1=1}['fired','dis','pst'].forEach(k=>n[k]=n[k]||{});['q','log','sn'].forEach(k=>n[k]=n[k]||[])}
+function ensureNT(){const n=S.nt=S.nt||{};n.g=Object.assign({cap:4,pri:['etp','hab','tsk'],qs:'23:00',qe:'06:00',focus:1,learn:3,snz:15,bd:'Done',bs:'Snooze',bk:'Skip today',tone:'direct',snd:1,vol:60,chime:'bell',bgSound:1,bgHours:48,ppon:1,pcap:40},n.g);n.f=n.f||{};FD.forEach(d=>{const df=JSON.parse(JSON.stringify(d[4]));n.f[d[0]]=Object.assign(df,n.f[d[0]]);const f=n.f[d[0]];if(!Array.isArray(f.btns))f.btns=df.btns;f.btns.forEach((b,i)=>{b.id=b.id||'b'+i});});{const w=n.f.scp;if(w&&w.w2)w.w2=w.w2.replace(/sub-assets/g,'actionables').replace(/sub-asset/g,'actionable').replace(' and its physical action','')}if(!n.mig1){['hyg','scp'].forEach(k=>{if(n.f[k]&&n.f[k].ch=='badge')n.f[k].ch='both'});n.mig1=1}if(!n.mig2){const r=n.f.ring;if(r&&(r.ttl=='Daily Habit Ring Check'||r.ttl=='Daily Habit Tracker Ring Check'))r.ttl='Ring check';n.mig2=1}['fired','dis','pst'].forEach(k=>n[k]=n[k]||{});['q','log','sn'].forEach(k=>n[k]=n[k]||[])}
 const NT=k=>S.nt.f[k],G=()=>S.nt.g,pad=n=>String(n).padStart(2,'0'),hm=d=>pad(d.getHours())+':'+pad(d.getMinutes()),tm=s=>{const a=String(s||'0:0').split(':');return(+a[0]||0)*60+(+a[1]||0)},fill=(s,v)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>{const x=v[k];return x==null?'':typeof x=='function'?x():x}),FN=k=>FD.find(d=>d[0]==k),PRK=k=>(FN(k)||[])[3]||'etp';
 const inQ=m=>{const a=tm(G().qs),b=tm(G().qe);return a>b?(m>=a||m<b):(m>=a&&m<b)};
 const store=()=>{bump();try{localStorage.setItem('htk',JSON.stringify(S))}catch(e){}push();bgSync()};
@@ -1237,7 +1262,7 @@ const lg_=(n,t)=>S.nt.log.push({d:today(),k:n.k,t}),blockOn=()=>S.plan.focus.som
 // ---- system notifications with the same buttons as the in-app pop-up
 const NAVA=['go','ol','rev'];
 function swActs(n){const mx=Math.max(0,Math.min(4,(window.Notification&&Notification.maxActions)||2));return(n.btns||[]).filter(b=>b.bid).slice(0,mx).map(b=>({action:b.bid,title:b.l}))}
-async function sysNote(n){try{if(!window.Notification||Notification.permission!='granted')return;if(!document.hidden&&!n.test)return;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg){await reg.showNotification(n.title,{body:n.body,tag:n.id,icon:'icon-192.png',badge:'icon-192.png',renotify:true,requireInteraction:!!n.ri,data:{id:n.id,k:n.k,nav:(n.btns||[]).filter(b=>NAVA.includes(b.a)&&b.bid).map(b=>b.bid)},actions:swActs(n)})}else new Notification(n.title,{body:n.body,tag:n.id})}catch(e){}}
+async function sysNote(n){try{if(!window.Notification||Notification.permission!='granted')return;if(!document.hidden&&!n.test)return;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg){await reg.showNotification(n.title,{body:n.body,tag:n.id,icon:'nudge-192.png',badge:'badge-96.png',renotify:true,requireInteraction:!!n.ri,data:{id:n.id,k:n.k,nav:(n.btns||[]).filter(b=>NAVA.includes(b.a)&&b.bid).map(b=>b.bid)},actions:swActs(n)})}else new Notification(n.title,{body:n.body,tag:n.id,icon:'nudge-192.png',badge:'badge-96.png'})}catch(e){}}
 function notifAct(id,aid,tries){tries=tries||0;try{if(id=='test'){toast('Button received: '+aid+'. The full path works.',4000);return}if(!S||!S.nt)return;if(typeof CS!='undefined'&&(CS.busy||CS.pushing)&&tries<8)return setTimeout(()=>notifAct(id,aid,tries+1),500);
 let n=ACT.find(x=>x.id==id);
 if(!n){const now=new Date(),m=tm(hm(now));n=cands(now,m).find(c=>c.id==id);if(n){S.nt.fired[today()+'|'+n.id]=1;n.ts=Date.now();n.banner=false;ACT.push(n)}}
@@ -1365,13 +1390,19 @@ const trows=cl.slice(0,4).map(x=>`<div class="drow" data-a="dashSel" data-id="${
 const rems=waiting?`<div class="drem">${ACT.map(nHtml).join('')}</div>`:`<div class="card dempty inl"><span class="nic">${I.bell}</span><div><b>Nothing is waiting for you</b><div class="m">Reminders show up here when they can change what you do next.</div></div></div>`;
 const pct=pl?Math.min(100,Math.round(av/pl*100)):0;
 return head('Today')+`<div class="dash">
-<div class="card hero dhero wide"><div class="pc">${ring(p,124,11,p+'%',34,p===0?'rgba(255,255,255,.26)':undefined)}</div><div class="dhc"><div class="hl3">Habits today</div><div class="dnum">${n}<span class="dsub">/ ${hs.length}</span></div><div class="m">${hs.length?(n>=hs.length?'Everything is done for today':(hs.length-n)+' habit'+(hs.length-n>1?'s':'')+' still to go'):'Nothing is scheduled today'}</div></div></div>
-<div class="dtiles wide">${tiles.map(x=>`<div class="dtile"><div class="dl2">${x[0]}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
-<section class="dsec"><div class="dsech"><h2>Focus</h2><button class="lnk" data-a="tab" data-t="t">All tasks</button></div>${foc}</section>
-<section class="dsec"><div class="dsech"><h2>Habits</h2><button class="lnk" data-a="addH">+ Add habit</button></div><div class="card dlist">${hrows||'<p class="m pad">No habits scheduled today.</p>'}</div></section>
-<section class="dsec"><div class="dsech"><h2>Reminders</h2><button class="lnk" data-a="tab" data-t="n">Manage</button></div>${rems}</section>
-<section class="dsec"><div class="dsech"><h2>Closed list</h2><button class="lnk" data-a="tab" data-t="t">All tasks</button></div><div class="card dlist">${trows||'<p class="m pad">Your Closed list is empty.</p>'}</div></section>
-<section class="dsec wide"><div class="dsech"><h2>Daily plan</h2><button class="lnk" data-a="tab" data-t="p">Open plan</button></div><div class="card dplan"><div class="dp"><span>Planned</span><b>${fm(pl)}</b></div><div class="dp"><span>Actual</span><b>${fm(av)}</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="m">${P.focus.length} focus block${P.focus.length===1?'':'s'}${it?' · '+fm(it)+' interrupted':''}</div></div></section>
+<div class="dband dband1">
+<div class="card hero dhero"><div class="pc">${ring(p,124,11,p+'%',34,p===0?'rgba(255,255,255,.26)':undefined)}</div><div class="dhc"><div class="hl3">Habits today</div><div class="dnum">${n}<span class="dsub">/ ${hs.length}</span></div><div class="m">${hs.length?(n>=hs.length?'Everything is done for today':(hs.length-n)+' habit'+(hs.length-n>1?'s':'')+' still to go'):'Nothing is scheduled today'}</div></div></div>
+<div class="dtiles">${tiles.map(x=>`<div class="dtile"><div class="dl2">${x[0]}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
+</div>
+<div class="dband dband2">
+<section class="dsec dsec-focus"><div class="dsech"><h2>Focus</h2><button class="lnk" data-a="tab" data-t="t">All tasks</button></div>${foc}</section>
+<section class="dsec dsec-habits"><div class="dsech"><h2>Habits</h2><button class="lnk" data-a="addH">+ Add habit</button></div><div class="card dlist">${hrows||'<p class="m pad">No habits scheduled today.</p>'}</div></section>
+<section class="dsec dsec-closed"><div class="dsech"><h2>Closed list</h2><button class="lnk" data-a="tab" data-t="t">All tasks</button></div><div class="card dlist">${trows||'<p class="m pad">Your Closed list is empty.</p>'}</div></section>
+</div>
+<div class="dband dband3">
+<section class="dsec dsec-rem"><div class="dsech"><h2>Reminders</h2><button class="lnk" data-a="tab" data-t="n">Manage</button></div>${rems}</section>
+<section class="dsec dsec-plan"><div class="dsech"><h2>Daily plan</h2><button class="lnk" data-a="tab" data-t="p">Open plan</button></div><div class="card dplan"><div class="dp"><span>Planned</span><b>${fm(pl)}</b></div><div class="dp"><span>Actual</span><b>${fm(av)}</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="m">${P.focus.length} focus block${P.focus.length===1?'':'s'}${it?' · '+fm(it)+' interrupted':''}</div></div></section>
+</div>
 </div>`}
 function vRem(){if(UI.rh)return vHelp();const k=UI.rk&&FN(UI.rk)?UI.rk:null,dt=DT(),hb=`<button class="pb g2" data-a="rhelp" data-k="">${I.q} Help</button>`;let top;
 if(dt)top=`<header class="tb"><div class="tbl"><h1>Reminders</h1><span class="m tbd">${dlab()}</span></div><div class="tbm">${hb}</div><div class="tbr"></div></header>`;else if(k)top=`<div class="mh row"><button class="ib sq" data-a="rk" data-k="" aria-label="Back to Reminders">${I.bk}</button><div style="flex:1;min-width:0"><h1 class="mt">${esc(FN(k)[2])}</h1><div class="m">Pop-up settings</div></div>${swh(k,NT(k).on,FN(k)[2])}</div>`;else top=`<div class="top"><div><h1>Reminders</h1><div class="m">Make every pop-up sound like you</div></div>${hb}</div>`;
