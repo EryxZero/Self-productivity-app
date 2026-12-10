@@ -1,14 +1,19 @@
 // Service worker: offline app shell, push reminders with action buttons, button clicks.
-const CACHE='htk-shell-v2';
-const SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','nudge-192.png','nudge-96.png','badge-96.png'];
+const CACHE='htk-shell-v3';
+const SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','icons/apple-touch-icon.png','nudge-192.png','nudge-96.png','badge-96.png'];
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&&k.startsWith('htk-shell-'))await caches.delete(k);await clients.claim()})()));
 
-// Network first, so updates always arrive; the cache only answers when the network fails.
+// Network first, so updates arrive. If the network fails, or is silent for 3.5 s (Wi-Fi with no internet), the saved copy answers.
+// A slow request keeps running in the background and refreshes the saved copy.
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
-e.respondWith((async()=>{try{const res=await fetch(r);if(res&&res.ok&&!u.search){const c=await caches.open(CACHE);c.put(r,res.clone())}return res}
-catch(err){const hit=await caches.match(r,{ignoreSearch:true});if(hit)return hit;if(r.mode==='navigate'){const idx=(await caches.match('index.html'))||(await caches.match('./'));if(idx)return idx}throw err}})())});
+e.respondWith((async()=>{const c=await caches.open(CACHE);
+const net=fetch(r).then(res=>{if(res&&res.ok&&!u.search)c.put(r,res.clone());return res});
+const saved=async()=>(await c.match(r,{ignoreSearch:true}))||(r.mode==='navigate'?((await c.match('index.html'))||(await c.match('./'))):undefined);
+const slow=new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),3500));slow.catch(()=>{});
+try{return await Promise.race([net,slow])}
+catch(err){const hit=await saved();if(hit){net.catch(()=>{});return hit}return net}})())});
 
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){}
 e.waitUntil((async()=>{const cs=await clients.matchAll({type:'window',includeUncontrolled:true});

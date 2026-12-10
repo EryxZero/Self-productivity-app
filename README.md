@@ -1,6 +1,6 @@
 # Daily Habit Tracker: Cloudflare + Supabase
 
-Static app (`public/`) on Cloudflare, data in Supabase (email login, one row per user, realtime sync). Installable app (PWA) on desktop and mobile. Works offline from a local cache and an offline app shell.
+Static app (`public/`) on Cloudflare, data in Supabase (email login, one row per user, realtime sync). Installable app (PWA) on desktop and mobile. Works offline: the app files are saved on the device the first time you open it online, your habits live in local storage, and changes sync when you are back online. Going offline never signs you out.
 
 ## 1. Supabase
 
@@ -42,3 +42,15 @@ Run `supabase/push.sql`, deploy `supabase/functions/send-due/index.ts` as an Edg
 - Every reminder can follow up until you press a button, its cutoff time passes, or its reason is gone (settings: "Keep reminding me" on each reminder, plus the global switch and daily cap). Follow-ups also run in the background schedule, and a snoozed reminder is scheduled there too.
 - Reminders belong to the user. One device's sync replaces the pending reminders of all that user's devices, so an old device cannot send stale reminders.
 - If `config.js` is left blank, the app runs local-only (no login).
+
+## Offline and sign-in
+
+- The service worker (`sw.js`) is registered for everyone and saves the app shell. If the network fails or stays silent for 3.5 s, the saved copy opens. Open the app once while online after each deploy so the new copy is saved.
+- Only a clear "this refresh token is invalid" answer from Supabase, received while online, ends a session. Offline, a network error, or a server error (5xx) never signs you out.
+- Token refresh runs one at a time, and a refresh done by another tab is reused, because two refreshes with the same token make the server reject the second.
+- Edits made offline stay in the local queue (`htk_dirty`) and are pushed on the `online` event.
+- If you are signed out while offline, the sign-in screen offers "Continue offline on this device".
+
+## Swipe to dismiss (touch screens)
+
+On touch screens an in-app reminder banner can be swiped left, right, or up to hide it. The reminder stays in the list and its follow-ups still run. On desktop nothing changes.
