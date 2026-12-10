@@ -788,11 +788,15 @@ textarea.inp{height:auto;min-height:60px;padding:12px 13px;line-height:1.5;resiz
   white-space:nowrap;opacity:0;pointer-events:none;z-index:6;box-shadow:var(--sh-3);
   transition:opacity var(--t1) var(--e),transform var(--t1) var(--e);
 }
-.fxa.one:hover::after,.fxa.one:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
-.nbn[data-sw]{cursor:grab;position:relative}
-.nbn[data-sw]::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:99px;background:var(--ac);opacity:0;transition:opacity var(--t1) var(--e)}
-.nbn[data-sw]:hover::before{opacity:.9}
-.nbn.swp{cursor:grabbing;transition:none}
+.fxa.more{font-size:var(--f-xs);color:var(--m-2);font-weight:600;padding:6px 0;border:0;background:none}
+.fxa.more:hover,.fxa.more:focus-visible{color:var(--ac);text-decoration:none}
+.fxi{display:none;width:36px;height:36px;opacity:.8}
+.sub.sel .fxi,.sub:focus-within .fxi{display:flex}
+.fxi:hover,.fxi:focus-visible{opacity:1;color:var(--ac)}
+.nbn[data-sw]{position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
+.nbn[data-sw]::after{content:'';display:block;width:36px;height:4px;border-radius:99px;background:rgba(255,255,255,.2);margin:12px auto 0}
+.nbn.swp{transition:none;animation:none}
+.nbn.swo{transition:transform .22s var(--e),opacity .22s var(--e);animation:none}
 
 /* ---- 11b. supporting surfaces ------------------------------------------ */
 .bignum{font-size:clamp(30px,8.4vw,40px);font-weight:800;letter-spacing:-.045em;line-height:1.05;margin:3px 0 5px;background:linear-gradient(135deg,#D3CCFF 0%,#8E7CF9 48%,#C77DFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1277,15 +1281,18 @@ function fxMigrate(){let n=0;const mv=(o,k,a,b)=>['dw','note'].forEach(f=>{if(o[
 (S.tasks||[]).forEach(t=>{mv(t,'t',t.id,'');(t.scopes||[]).forEach(s=>{mv(s,'s',s.id,'');(s.subs||[]).forEach(u=>mv(u,'u',s.id,u.id))})});if(n){fxSave();store();fxPush(0)}return n}
 const fxExport=()=>{const o={};Object.keys(FX).forEach(k=>{if(FX[k].b)o[k]=FX[k].b});return o};
 function fxImport(m){Object.keys(m||{}).forEach(k=>{if(typeof m[k]=='string'&&/^[tsu]\|/.test(k))fxSet(k,m[k].slice(0,1000))})}
+I.note=sv('<path d="M6 3.5h8l4 4v12.2a.8.8 0 0 1-.8.8H6.8a.8.8 0 0 1-.8-.8z"/><path d="M14 3.5V8h4"/><path d="M9 13h6M9 16.5h4"/>',20);
+// one quiet icon in the actionable's own row, only while it has no Done when / Notes yet
+const fxIcon=(sid,u)=>{const id='u|'+sid+'|'+u.id;if(u.td||(UI.fx&&UI.fx.i==id)||fxVal(fxKey('u',sid,u.id,'dw'))||fxVal(fxKey('u',sid,u.id,'note')))return '';return `<button class="ib fxi" data-a="fxc" data-i="${id}" aria-label="Add done when or notes" title="Add done when or notes">${I.note}</button>`};
 function fxField(k,a,b,f,q){const key=fxKey(k,a,b,f),v=fxVal(key),id=[k,a,b||''].join('|'),ed=UI.fx&&UI.fx.i==id&&(UI.fx.f==f||UI.fx.f=='both'),w=k=='t'?'this task':k=='s'?'this scope':'this actionable',nm=FXL[f]+' for '+w,cl=f=='dw'?'dw':'nt';
 if(!ed&&!v&&q)return '';
-const body=ed?`<textarea class="fxe" data-fx="${key}" data-q="${q?1:0}" maxlength="1000" rows="3" aria-label="${nm}" placeholder="${FXP[f]}">${esc(v)}</textarea><div class="fxs"><span class="m">${CS.sess?'Saves to your account as you type':'Saves on this device as you type'}</span><button class="fxd" data-a="fxx">Close</button></div>`:v?`<button class="fxv" data-a="fxe" data-i="${id}" data-f="${f}" aria-label="Edit ${nm}">${esc(v)}</button>`:`<button class="fxa" data-a="fxe" data-i="${id}" data-f="${f}" aria-label="Add ${nm}">＋ ${f=='dw'?'Done when':'Note'}</button>`;
+const body=ed?`<textarea class="fxe" data-fx="${key}" data-q="${q?1:0}" maxlength="1000" rows="3" aria-label="${nm}" placeholder="${FXP[f]}">${esc(v)}</textarea><div class="fxs"><span class="m">${CS.sess?'Saves to your account as you type':'Saves on this device as you type'}</span><button class="fxd" data-a="fxx">Close</button></div>`:v?`<button class="fxv" data-a="fxe" data-i="${id}" data-f="${f}" aria-label="Edit ${nm}">${esc(v)}</button>`:`<button class="fxa" data-a="fxe" data-i="${id}" data-f="${f}" aria-label="Add ${nm}">Add ${f=='dw'?'done when':'note'}</button>`;
 return `<div class="${cl}"><i>${FXL[f]}</i>${body}</div>`}
 const fxBlock=(k,a,b,q,c)=>{
 const id=[k,a,b||''].join('|'),ed=UI.fx&&UI.fx.i==id;
 if(!ed&&!fxVal(fxKey(k,a,b,'dw'))&&!fxVal(fxKey(k,a,b,'note'))){
-if(q)return '';
-return `<div class="fx fxadd"><button class="fxa one" data-a="fxc" data-i="${id}" data-tip="Done when · Notes" aria-label="Add done when or notes">＋</button></div>`;
+if(q||k=='u')return '';
+return `<div class="fx fxadd"><button class="fxa more" data-a="fxc" data-i="${id}">Add done when or notes</button></div>`;
 }
 return `<div class="fx${c?' '+c:''}">${fxField(k,a,b,'dw',q)}${fxField(k,a,b,'note',q)}</div>`;
 };
@@ -1300,7 +1307,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&e.target.dataset&&e.
 setInterval(()=>{if(!document.hidden){try{fxMigrate()}catch(e){}if(CS.sess){fxSync();fxPull()}}},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CS.sess){fxSync();fxPull()}});window.addEventListener('online',()=>{fxSync();fxPull()});
 setTimeout(()=>{try{fxMigrate()}catch(e){}if(CS.sess){fxSync();fxPull(true)}},2500);
-const subRows=s=>s.subs.map((u,i)=>`<div class="sub"><div class="row"><span class="sgrip" data-sgu="${s.id}|${u.id}" role="button" tabindex="0" aria-label="Reorder ${esc(u.t)}" title="Drag to reorder">${I.grip}</span><span class="onum${i?'':' first'}">${i+1}</span><label class="hmain" style="min-height:44px;padding:0"><input type="checkbox" data-ts="${s.id}|${u.id}|td"${u.td?' checked':''}><span class="${u.td?'done':''}">${esc(u.t)}</span></label><button class="ib" data-a="editSub" data-s="${s.id}" data-u="${u.id}" aria-label="Edit ${esc(u.t)}">${I.edit}</button></div><label class="act"><i>DO</i><span style="flex:1${u.a?'':';color:var(--m)'}">${u.a?esc(u.a):'No physical action yet'}</span><input type="checkbox" data-ts="${s.id}|${u.id}|ad"${u.ad?' checked':''} aria-label="${esc(u.a||'Physical action')}: ticked (not scored)"></label>${fxBlock('u',s.id,u.id,u.td)}</div>`).join('');
+const subRows=s=>s.subs.map((u,i)=>`<div class="sub${UI.usel==u.id?' sel':''}" data-uid="${u.id}"><div class="row"><span class="sgrip" data-sgu="${s.id}|${u.id}" role="button" tabindex="0" aria-label="Reorder ${esc(u.t)}" title="Drag to reorder">${I.grip}</span><span class="onum${i?'':' first'}">${i+1}</span><label class="hmain" style="min-height:44px;padding:0"><input type="checkbox" data-ts="${s.id}|${u.id}|td"${u.td?' checked':''}><span class="${u.td?'done':''}">${esc(u.t)}</span></label>${fxIcon(s.id,u)}<button class="ib" data-a="editSub" data-s="${s.id}" data-u="${u.id}" aria-label="Edit ${esc(u.t)}">${I.edit}</button></div><label class="act"><i>DO</i><span style="flex:1${u.a?'':';color:var(--m)'}">${u.a?esc(u.a):'No physical action yet'}</span><input type="checkbox" data-ts="${s.id}|${u.id}|ad"${u.ad?' checked':''} aria-label="${esc(u.a||'Physical action')}: ticked (not scored)"></label>${fxBlock('u',s.id,u.id,u.td)}</div>`).join('');
 const compRow=s=>{const o=UI.cx&&UI.cx[s.id],p=scopeP(s),ct=cur(),si=ct?ct.scopes.indexOf(s)+1:1;return `<div class="srow" style="padding:0"><div class="row" style="padding:6px 8px 6px 4px"><button class="hmain" style="color:#4FD38A" data-a="cx" data-s="${s.id}" aria-expanded="${o?'true':'false'}">${o?I.dn:I.rt}<span class="onum${si==1?' first':''}">${si}</span><span>✓ ${esc(s.name)} · ${s.subs.length} actionables</span></button>${ring(p,40,4,p+'%',9)}</div>${o?subRows(s)+`<div style="padding:8px 14px 12px"><button class="pb g2" data-a="reopen" data-s="${s.id}">Reopen scope (undo all ticks)</button></div>`:''}</div>`};
 // ---- engine
 function streak(h,rest){let c=0,u={},d=new Date();d.setDate(d.getDate()-1);for(let i=0;i<400;i++){if(due(h,d)){if((S.log[dk(d)]||{})[h.id])c++;else{const w=dk(new Date(d-((d.getDay()+6)%7)*864e5));u[w]=(u[w]||0)+1;if(u[w]>rest)break}}d.setDate(d.getDate()-1)}return c}
@@ -1399,7 +1406,8 @@ const curTone=k=>['gentle','direct','playful','minimal'].find(t=>toneMatch(k,t))
 const applyTone=(k,t)=>toneFields(k).forEach(f=>{NT(k)[f]=toneText(k,t,f)});
 const toneSample=(k,t)=>{const f=FN(k)[5].find(x=>x[1]=='s');return String(toneText(k,t,f[0])).replace(/\{(\w+)\}/g,(m,key)=>'{'+(tokLab(k,key)||key)+'}')};
 const customCount=()=>FD.filter(d=>curTone(d[0])!=G().tone).map(d=>d[0]);
-function nCard(n,live,sw){const bt=n.btns||defB(),f=FN(n.k),tap=live&&!bt.length,tt=n.lt||t12(tm(hm(new Date(n.ts||Date.now()))));return `<div class="nbn${tap?' tap':''}"${live?' role="alert"':''}${sw?` data-sw="1" data-nid="${esc(n.id)}" title="Swipe to dismiss"`:''}${tap?` data-a="ntap" data-id="${esc(n.id)}" tabindex="0"`:''}><div class="nh"><span class="nic">${I.bell}</span><div class="nt"><span class="nl">${esc(f?f[2]:'Reminder')} · ${tt}</span><b>${esc(n.title)}</b><div class="m" style="white-space:pre-line">${esc(n.body)}</div></div></div>${bt.length?`<div class="nact">${bt.map((b,i)=>live?`<button class="pb ${i?'g2':'fill'}" data-a="nb2" data-id="${esc(n.id)}" data-i="${i}">${esc(b.l)}</button>`:`<span class="pb ${i?'g2':'fill'}">${esc(b.l)}</span>`).join('')}</div>`:''}</div>`}
+const IS_M=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function nCard(n,live,sw){const bt=n.btns||defB(),f=FN(n.k),tap=live&&!bt.length,tt=n.lt||t12(tm(hm(new Date(n.ts||Date.now()))));return `<div class="nbn${tap?' tap':''}"${live?' role="alert"':''}${sw&&IS_M()?` data-sw="1" data-nid="${esc(n.id)}"`:''}${tap?` data-a="ntap" data-id="${esc(n.id)}" tabindex="0"`:''}><div class="nh"><span class="nic">${I.bell}</span><div class="nt"><span class="nl">${esc(f?f[2]:'Reminder')} · ${tt}</span><b>${esc(n.title)}</b><div class="m" style="white-space:pre-line">${esc(n.body)}</div></div></div>${bt.length?`<div class="nact">${bt.map((b,i)=>live?`<button class="pb ${i?'g2':'fill'}" data-a="nb2" data-id="${esc(n.id)}" data-i="${i}">${esc(b.l)}</button>`:`<span class="pb ${i?'g2':'fill'}">${esc(b.l)}</span>`).join('')}</div>`:''}</div>`}
 const nHtml=(n,sw)=>nCard(n,1,sw);
 
 /* ---- editor pieces ---- */
@@ -1642,19 +1650,33 @@ function setBase(d,rev){CS.base=d;CS.lastRev=rev;try{localStorage.setItem('htk_b
 function backupLocal(){try{const n=(+localStorage.getItem('htk_bkn')||0)+1;localStorage.setItem('htk_bkn',String(n));localStorage.setItem('htk_bk'+(n%5),JSON.stringify({t:Date.now(),d:S}))}catch(e){}}
 const csSave=()=>{try{CS.sess?localStorage.setItem(CS.k,JSON.stringify(CS.sess)):localStorage.removeItem(CS.k)}catch(e){}};
 const csHdr=(tok)=>({apikey:BG.key,Authorization:'Bearer '+(tok||BG.key),'Content-Type':'application/json'});
-async function csAuth(path,body,q){const r=await fetch(BG.url+'/auth/v1/'+path+(q||''),{method:'POST',headers:csHdr(),body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('HTTP '+r.status));return j}
+const csOff=()=>typeof navigator!='undefined'&&navigator.onLine===false;
+const csNetErr=()=>{const e=new Error('Offline');e.net=1;return e};
+async function csAuth(path,body,q){let r;try{r=await fetch(BG.url+'/auth/v1/'+path+(q||''),{method:'POST',headers:csHdr(),body:JSON.stringify(body)})}catch(x){throw csNetErr()}const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('HTTP '+r.status));e.status=r.status;if(r.status>=500||r.status==429)e.net=1;throw e}return j}
 function csSet(j){if(!j||!j.access_token)return false;CS.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:(j.user||{}).id||(CS.sess||{}).uid,email:(j.user||{}).email||(CS.sess||{}).email};csSave();return true}
-async function csToken(){if(!CS.sess)return null;if(Date.now()>=CS.sess.exp){try{const j=await csAuth('token',{refresh_token:CS.sess.rt},'?grant_type=refresh_token');csSet(j)}catch(e){if(/invalid|expired|not found|revoked/i.test(e.message)){CS.sess=null;csSave();csUi('Signed out. Please sign in again.')}throw e}}return CS.sess.at}
+// Only a clear "this refresh token is dead" answer from the server, while online, ends the session.
+const csDead=e=>!e.net&&(e.status==400||e.status==401||e.status==403)&&/invalid|expired|not found|revoked|already used/i.test(e.message||'');
+const csDisk=()=>{try{return JSON.parse(localStorage.getItem(CS.k))}catch(e){return null}};
+async function csToken(){if(!CS.sess)return null;if(Date.now()<CS.sess.exp)return CS.sess.at;
+// another tab or window may already have refreshed the session: use its copy
+const d=csDisk();if(d&&d.at&&d.exp>Date.now()&&d.uid===CS.sess.uid){CS.sess=d;return d.at}
+if(csOff())throw csNetErr();
+// one refresh at a time: parallel refreshes with the same token make the server reject the later ones
+if(!CS.rf)CS.rf=(async()=>{try{const j=await csAuth('token',{refresh_token:CS.sess.rt},'?grant_type=refresh_token');csSet(j)}catch(e){const d2=csDisk();if(d2&&d2.rt&&d2.rt!==CS.sess.rt){CS.sess=d2;return}
+if(csDead(e)&&!csOff()){CS.sess=null;csSave();csUi('Session expired');try{toast('Session expired. Sign in again to keep syncing. Your data is safe on this device.',6000)}catch(x){}}throw e}finally{CS.rf=null}})();
+await CS.rf;return CS.sess?CS.sess.at:null}
 function csUi(m){if(m!=null)CS.st=m;const sb=$('#csbar');if(sb){const w=document.createElement('div');w.innerHTML=sBar();if(w.firstChild)sb.replaceWith(w.firstChild)}const e=$('#css');if(e)e.textContent=CS.st||(CS.sess?'Signed in':'Not signed in');const b=$('#csb');if(b)b.textContent=CS.sess?'Sign out':'Sign in or create account'}
-async function csFetch(path,opt){const tok=await csToken();const r=await fetch(BG.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign(csHdr(tok),(opt||{}).headers||{})}));if(!r.ok)throw new Error('HTTP '+r.status+(r.status==404?' (table '+SYNC.table+' not found)':''));return r}
+async function csFetch(path,opt,again){if(csOff())throw csNetErr();const tok=await csToken();let r;try{r=await fetch(BG.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign(csHdr(tok),(opt||{}).headers||{})}))}catch(x){throw csNetErr()}
+if(r.status==401&&!again&&CS.sess){CS.sess.exp=0;return csFetch(path,opt,1)}
+if(!r.ok){const e=new Error('HTTP '+r.status+(r.status==404?' (table '+SYNC.table+' not found)':''));e.status=r.status;if(r.status>=500)e.net=1;throw e}return r}
 const hhmm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 function cloudPush(){if(!CS.sess||!CS.dirty)return;if(CS.pushing){CS.pushAgain=true;return}csUi('Syncing '+hhmm());clearTimeout(CS.pt);CS.pt=setTimeout(async()=>{if(!CS.sess||!CS.dirty||CS.pushing)return;CS.pushing=true;const rev=S.rev,body=JSON.stringify(S),snap=CS.snap;try{
 let ok;const rows=async r=>{const j=await r.json();return Array.isArray(j)&&j.length>0};
 if(CS.lastRev>0){ok=await rows(await csFetch(SYNC.table+'?'+SYNC.id+'=eq.'+CS.sess.uid+'&'+SYNC.rev+'=eq.'+CS.lastRev+'&select='+SYNC.rev,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({[SYNC.json]:body,[SYNC.rev]:rev})}))}
 else{ok=await rows(await csFetch(SYNC.table+'?on_conflict='+SYNC.id+'&select='+SYNC.rev,{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify({[SYNC.id]:CS.sess.uid,[SYNC.json]:body,[SYNC.rev]:rev})}))}
 if(!ok){CS.pushing=false;csUi('Merging with newer changes...');cloudPull(true);return}
-setBase(JSON.parse(body),rev);if(CS.snap===snap){CS.dirty=false;try{localStorage.removeItem('htk_dirty')}catch(e){}}CS.pushing=false;csUi(CS.dirty?'Syncing '+hhmm():'Synced '+hhmm());if(CS.pushAgain||CS.dirty){CS.pushAgain=false;cloudPush()}}catch(e){CS.pushing=false;csUi('Sync failed: '+(e.message||e)+'. Retrying...');clearTimeout(CS.rt);CS.rt=setTimeout(cloudPush,3000)}},120)}
-async function cloudPull(force){if(!CS.sess)return;if(CS.busy){CS.again=force?2:(CS.again||1);return}CS.busy=true;try{await cloudPull2(force)}catch(e){csUi('Sync failed: '+(e.message||e))}finally{CS.busy=false;if(CS.again){const f=CS.again==2;CS.again=0;cloudPull(f)}}}
+setBase(JSON.parse(body),rev);if(CS.snap===snap){CS.dirty=false;try{localStorage.removeItem('htk_dirty')}catch(e){}}CS.pushing=false;csUi(CS.dirty?'Syncing '+hhmm():'Synced '+hhmm());if(CS.pushAgain||CS.dirty){CS.pushAgain=false;cloudPush()}}catch(e){CS.pushing=false;clearTimeout(CS.rt);if(e.net||csOff()){csUi('Offline. Saved on this device, it will sync when you are back online.');CS.rt=setTimeout(cloudPush,csOff()?60000:15000)}else{csUi('Sync failed: '+(e.message||e)+'. Retrying...');CS.rt=setTimeout(cloudPush,3000)}}},120)}
+async function cloudPull(force){if(!CS.sess)return;if(CS.busy){CS.again=force?2:(CS.again||1);return}CS.busy=true;try{await cloudPull2(force)}catch(e){csUi(e.net||csOff()?'Offline. Saved on this device.':'Sync failed: '+(e.message||e))}finally{CS.busy=false;if(CS.again){const f=CS.again==2;CS.again=0;cloudPull(f)}}}
 async function cloudPull2(force){const r=await csFetch(SYNC.table+'?select='+SYNC.json+','+SYNC.rev+'&'+SYNC.id+'=eq.'+CS.sess.uid),rows=await r.json(),x=rows[0];
 if(!x){CS.lastRev=0;CS.dirty=true;CS.snap='';bump();cloudPush();return}
 const rr=+x[SYNC.rev]||0,mine=S.rev||0;
@@ -1681,10 +1703,11 @@ csSet(j);if(!CS.sess.email)CS.sess.email=em;csSave();CS.lastRev=0;CS.base=null;U
 const r=await csFetch(SYNC.table+'?select='+SYNC.rev+'&'+SYNC.id+'=eq.'+CS.sess.uid),rows=await r.json();
 if(!rows.length){CS.snap=null;S.rev=Math.max(S.rev||0,Date.now());CS.dirty=true;CS.snap=JSON.stringify(S,(k,v)=>k=='rev'?undefined:v);cloudPush()}else await cloudPull(true);R();toast('Signed in. Sync is on')}catch(e){msg(/invalid login/i.test(e.message)?'Wrong email or password, or the email is not confirmed yet.':e.message)}}
 setInterval(()=>{if(!document.hidden)cloudPull()},4000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull()});window.addEventListener('online',()=>cloudPull());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull()});window.addEventListener('online',()=>{cloudPull();cloudPush();if(CS.sess&&!(RT.ws&&RT.ws.readyState==1))rtStart();if(!CS.sess)gateShow()});window.addEventListener('offline',()=>{if(CS.sess)csUi('Offline. Saved on this device.')});window.addEventListener('storage',e=>{if(e.key==CS.k&&e.newValue){try{const o=JSON.parse(e.newValue);if(o&&o.rt&&CS.sess&&o.uid===CS.sess.uid)CS.sess=o}catch(x){}}});
 
 function sBar(){try{if(!CS.sess)return '';const t=CS.st||'Signed in',c=/fail|error|again/i.test(t)?'bad':/^syncing/i.test(t)?'wait':'';return `<button class="sbar ${c}" id="csbar" data-a="csopen" aria-label="Account and sync status"><i class="sd"></i><span>Signed in as</span><b>${esc(CS.sess.email||'your account')}</b><span>${esc(t.replace(/^Signed in,? ?/,'')||'Synced')}</span></button>`}catch(x){return ''}}
-function gateShow(){const g=$('#gate');if(!g)return;g.innerHTML=`<div class="gbox"><h2>Welcome back</h2><div class="m">Sign in to open your habits and keep every device in sync.</div><label for="cse">Email</label><input class="inp" id="cse" type="email" autocomplete="email" inputmode="email" autocapitalize="off"><label for="csp">Password (min 6 characters)</label><input class="inp" id="csp" type="password" autocomplete="current-password"><div class="m" id="csm" style="margin:10px 0;min-height:18px"></div><button class="pb fill" data-a="csin">Sign in</button><button class="pb" style="margin-top:8px" data-a="csup">Create account</button></div>`;g.classList.add('on');const pw=$('#csp');if(pw)pw.addEventListener('keydown',e=>{if(e.key=='Enter')A.csin()})}
+function gateShow(){const g=$('#gate');if(!g)return;g.innerHTML=`<div class="gbox"><h2>Welcome back</h2><div class="m">Sign in to open your habits and keep every device in sync.</div><label for="cse">Email</label><input class="inp" id="cse" type="email" autocomplete="email" inputmode="email" autocapitalize="off"><label for="csp">Password (min 6 characters)</label><input class="inp" id="csp" type="password" autocomplete="current-password"><div class="m" id="csm" style="margin:10px 0;min-height:18px"></div><button class="pb fill" data-a="csin">Sign in</button><button class="pb" style="margin-top:8px" data-a="csup">Create account</button>${csOff()?'<button class="pb g2" style="margin-top:8px" data-a="csoff">Continue offline on this device</button><div class="m" style="margin-top:8px">You are offline. Your habits stay on this device and sync after you sign in.</div>':''}</div>`;g.classList.add('on');const pw=$('#csp');if(pw)pw.addEventListener('keydown',e=>{if(e.key=='Enter')A.csin()})}
+A.csoff=()=>gateHide();
 function gateHide(){const g=$('#gate');if(g){g.classList.remove('on');g.innerHTML=''}}
 
 // realtime: instant updates through Supabase Realtime (polling above is the safety net)
@@ -1695,13 +1718,13 @@ const topic='realtime:public:'+SYNC.table,send=o=>{try{RT.ws&&RT.ws.readyState==
 try{RT.ws=new WebSocket(BG.url.replace('https','wss')+'/realtime/v1/websocket?apikey='+BG.key+'&vsn=1.0.0')}catch(e){return}
 RT.ws.onopen=()=>{send({topic,event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:SYNC.table,filter:SYNC.id+'=eq.'+CS.sess.uid}]},access_token:tok},ref:String(++RT.n)});RT.hb=setInterval(()=>send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++RT.n)}),25000);RT.tk=setInterval(async()=>{try{send({topic,event:'access_token',payload:{access_token:await csToken()},ref:String(++RT.n)})}catch(e){}},45*60000)};
 RT.ws.onmessage=m=>{try{const d=JSON.parse(m.data);if(d.event=='postgres_changes')cloudPull()}catch(e){}};
-RT.ws.onclose=()=>{clearInterval(RT.hb);clearInterval(RT.tk);if(RT.on&&CS.sess)RT.rc=setTimeout(rtStart,3000)};
+RT.ws.onclose=()=>{clearInterval(RT.hb);clearInterval(RT.tk);if(RT.on&&CS.sess)RT.rc=setTimeout(rtStart,csOff()?30000:3000)};
 RT.ws.onerror=()=>{try{RT.ws.close()}catch(e){}}}
 try{R()}catch(e){}
 if(!CS.sess)gateShow();else{setTimeout(()=>cloudPull(),800);rtStart()}
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bgSync()});setTimeout(bgSync,3000);
-if(bgLocal()&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---- notification customizer: actions ---- */
 {const oh=A.help;A.help=d=>d.k=='gl'?oh(d):A.rhelp(d)}
@@ -1754,13 +1777,29 @@ const mv=ev=>{row.style.transform='translateY('+(ev.clientY-y0)+'px)';to=rows.fi
 const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);row.classList.remove('drag');row.style.transform='';if(to!=i0){const m=s.subs.splice(i0,1)[0];s.subs.splice(to,0,m);touch(t);save()}};
 document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 });
+// swipe a banner away (touch screens only: banners get data-sw only there). Left, right or up.
 document.addEventListener('pointerdown',e=>{
-const b=e.target.closest&&e.target.closest('.nbn[data-sw]');if(!b||e.target.closest('button'))return;
-const x0=e.clientX,y0=e.clientY;let dx=0,on=false;
-const mv=ev=>{const ddx=ev.clientX-x0,ddy=ev.clientY-y0;if(!on){if(Math.abs(ddx)<10||Math.abs(ddx)<=Math.abs(ddy))return;on=true;b.classList.add('swp')}dx=ddx;b.style.transform='translateX('+dx+'px)';b.style.opacity=String(Math.max(.2,1-Math.abs(dx)/300))};
-const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);b.classList.remove('swp');b.style.transform='';b.style.opacity='';if(on&&Math.abs(dx)>70){const n=ACT.find(x=>x.id==b.dataset.nid);if(n){n.dismiss=1;n.banner=0}UI.swipe=1;setTimeout(()=>{UI.swipe=0},400);nb();R()}};
+const b=e.target.closest&&e.target.closest('.nbn[data-sw]');if(!b||e.pointerType=='mouse'||e.isPrimary===false)return;
+const x0=e.clientX,y0=e.clientY,t0=Date.now(),id=e.pointerId;let dx=0,dy=0,on=false,ax='';
+const mv=ev=>{if(ev.pointerId!==id)return;const ddx=ev.clientX-x0,ddy=ev.clientY-y0;
+if(!on){if(Math.max(Math.abs(ddx),Math.abs(ddy))<8)return;ax=Math.abs(ddx)>Math.abs(ddy)?'x':(ddy<0?'y':'');if(!ax)return;on=true;b.classList.add('swp');try{b.setPointerCapture(id)}catch(x){}}
+if(ax=='x'){dx=ddx;dy=0}else{dx=0;dy=Math.min(0,ddy)}
+b.style.transform='translate('+dx+'px,'+dy+'px)';b.style.opacity=String(Math.max(.25,1-Math.hypot(dx,dy)/260))};
+const up=ev=>{if(ev.pointerId!==id)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+if(!on)return;
+UI.swipe=1;setTimeout(()=>{UI.swipe=0},400);// the lift of the finger must not press a button
+const d=Math.hypot(dx,dy),v=d/Math.max(1,Date.now()-t0),far=ax=='x'?Math.abs(dx)>b.offsetWidth*.3:-dy>b.offsetHeight*.6;
+b.classList.remove('swp');b.classList.add('swo');
+if(ev.type!='pointercancel'&&(far||(v>.5&&d>30))){
+b.style.transform=ax=='x'?'translateX('+(dx<0?-120:120)+'%)':'translateY(-140%)';b.style.opacity='0';
+setTimeout(()=>{const n=ACT.find(x=>x.id==b.dataset.nid);if(n){n.dismiss=1;n.banner=0}nb();R()},200)
+}else{b.style.transform='';b.style.opacity='';setTimeout(()=>b.classList.remove('swo'),240)}};
 document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 });
+
+// tap the empty part of an actionable row (not the tick, text, buttons or fields) to show or hide its note icon
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||UI.swipe)return;const row=t.closest('.sub[data-uid]');if(!row||t.closest('button,input,textarea,label,a,.fx,.sgrip'))return;
+const id=row.dataset.uid,on=UI.usel!=id;UI.usel=on?id:null;document.querySelectorAll('.sub.sel').forEach(r=>r.classList.remove('sel'));if(on)row.classList.add('sel')});
 
 R();
 </script></body></html>
