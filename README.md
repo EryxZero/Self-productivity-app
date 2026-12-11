@@ -54,15 +54,3 @@ Run `supabase/push.sql`, deploy `supabase/functions/send-due/index.ts` as an Edg
 ## Swipe to dismiss (touch screens)
 
 On touch screens an in-app reminder banner can be swiped left, right, or up to hide it. The reminder stays in the list and its follow-ups still run. On desktop nothing changes.
-
-## Time horizon (Tasks page)
-
-- A **Time horizon** card sits between the Closed list and the Open list. It has three slots: This Week, Next Week, This Month.
-- Each Closed task gets a time estimate (hours for the whole task). Only the hours still left count, so ticking actionables frees room.
-- Capacity is your hours per week (button **Hours**, default 10). This Week shrinks as the week passes, and This Month means the days after next week until the month ends.
-- A task only enters a slot when it fits. If it does not, a message shows how many hours it needs and how many are free.
-- **Auto-fit** places tasks by priority, each in the first slot where it fits. Tasks that do not fit appear under "Doesn't fit yet"; tasks without hours appear under "Needs an estimate".
-- On the Active task page, the new **Time** selector (next to Category and Priority) sets the slot for the open task.
-- A new week moves Next Week into This Week, and a new month clears This Month.
-- The **?** icon at the top right of the Time horizon card opens a help sheet. On phones it slides up from the bottom (up to 88% of the screen, with a sticky close button and safe-area padding). On desktop it opens as a centered dialog, 560px wide. The Hours and Auto-fit buttons share one row: equal width and 44px tall on phones, compact on desktop.
-
