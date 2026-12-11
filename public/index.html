@@ -790,6 +790,40 @@ textarea.inp{height:auto;min-height:60px;padding:12px 13px;line-height:1.5;resiz
 }
 .fxa.more{font-size:var(--f-xs);color:var(--m-2);font-weight:600;padding:6px 0;border:0;background:none}
 .fxa.more:hover,.fxa.more:focus-visible{color:var(--ac);text-decoration:none}
+.tvhd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 8px 0 16px}
+.tvhd .tvt{min-width:0;flex:1;padding-top:2px}
+.tvhd .ib{flex:none;width:44px;height:44px;margin-top:-4px;color:var(--m)}
+.tvhd .ib:hover,.tvhd .ib:focus-visible{color:var(--ac)}
+.tvact{display:flex;gap:8px;padding:10px 16px 14px}
+.tvact .pb{flex:1;min-height:44px}
+.sheet.tvh{max-height:88vh;max-height:88dvh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.tvx{font-size:var(--f-sm);line-height:1.55;color:var(--t)}
+.tvx h4{margin:18px 0 6px;font-size:var(--f-sm);font-weight:700}
+.tvx p{margin:0 0 8px;color:var(--m)}
+.tvx ol,.tvx ul{margin:0;padding-left:22px}
+.tvx li{margin:0 0 6px}
+.tvx li::marker{color:var(--ac)}
+.tvx .ex{background:var(--ac-soft);border:1px solid var(--ac-line);border-radius:12px;padding:12px 14px}
+.tvx .ex ul{margin-top:4px}
+@media (min-width:700px){
+  .tvhd .ib{width:40px;height:40px}
+  .tvact .pb{flex:none;min-width:112px;min-height:40px}
+  #modal:has(.sheet.tvh){align-items:center;padding:24px}
+  .sheet.tvh{max-width:560px;max-height:min(86vh,760px)}
+}
+.tvcard .tvr{padding:12px 16px 14px;border-top:1px solid var(--b-soft)}
+.tvn{font-size:var(--f-sm);font-weight:700;font-variant-numeric:tabular-nums}
+.tvn.bad{color:#F0645B}
+.tvbar{height:6px;border-radius:99px;background:var(--c-3);margin-top:10px;overflow:hidden}
+.tvbar i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width .25s var(--e)}
+.tvbar.over i{background:#F0645B}
+.tvch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tvc{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--b);background:var(--c-2);color:var(--t);font-size:var(--f-xs);cursor:pointer}
+.tvc:hover{background:var(--c-3);border-color:var(--c-4)}
+.tvc i{width:8px;height:8px;border-radius:99px;background:var(--pc);flex:none}
+.tvc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvc em{font-style:normal;color:var(--m-2);font-weight:700;flex:none}
+.tvb{display:inline-flex;align-items:center;font-size:var(--f-micro);font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:99px;background:var(--ac-soft);color:var(--ac)}
 .fxi{display:none;width:36px;height:36px;opacity:.8}
 .sub.sel .fxi,.sub:focus-within .fxi{display:flex}
 .fxi:hover,.fxi:focus-visible{opacity:1;color:var(--ac)}
@@ -1095,12 +1129,52 @@ return `<div class="row lwh"><h2 class="lw">Last week</h2><span class="m">${f(ds
 function vHabits(){const seg=`<div class="cap"><button class="tab${UI.sub=='today'?' sel':''}" data-a="sub" data-t="today">${I.tod} Today</button><button class="tab${UI.sub=='week'?' sel':''}" data-a="sub" data-t="week">${I.wk} Last week</button></div>`;return head('Habits',seg,UI.sub=='today'?`<button class="ib plus" data-a="addH" aria-label="Add habit">${I.pl}</button>`:'')+(UI.sub=='today'?vToday():vWeek())}
 function scopeCard(t,s,active){const p=scopeP(s),dn=s.subs.filter(u=>u.td).length,si=t.scopes.indexOf(s)+1;
 return `<div class="card sc${active?' on':''}"><div class="row pad sch"><span class="chev">${active?I.dn:I.rt}</span><div class="scm"><div class="shead"><span class="onum${si==1?' first':''}">${si}</span><button class="rn scn" data-a="renS" data-s="${s.id}" aria-label="Rename ${esc(s.name)}">${esc(s.name)}</button></div><div class="row" style="gap:8px;flex-wrap:wrap">${active?'<span class="badge">ACTIVE</span>':''}<span class="m">${s.subs.length} actionables</span></div></div>${ring(p,52,5,dn+'/'+s.subs.length,11)}</div>${active?fxBlock('s',s.id,'',false):''}${active?`<div class="subhd"><span>Actionable</span><span>Physical action</span></div>${subRows(s)}<div style="padding:8px 14px 14px"><button class="btn add2" data-a="addSub" data-s="${s.id}">${I.pl} Add actionable</button></div>`:''}</div>`}
+// ---- TIME HORIZON: what truly fits into This Week, Next Week and This Month
+// A task gets a time estimate (hours, whole task) and a slot (t.hz = w | n | m). Only the hours still left count (estimate x unfinished share).
+// A slot only accepts a task when its free hours cover the task. Capacity = hours per week you can truly give (S.tv.cap).
+const TVB=[['w','This Week'],['n','Next Week'],['m','This Month']],TVN={w:'This Week',n:'Next Week',m:'This Month'},TVS={w:'This week',n:'Next week',m:'This month'};
+const tvCap=()=>{const c=S.tv&&+S.tv.cap;return c>0?c:10};
+const tvH=x=>{const r=Math.round(x*10)/10;return (r%1?r.toFixed(1):String(r))+'h'};
+const tvRem=t=>t.est>0?t.est*(100-prog(t))/100:0;
+function tvCaps(){const d=new Date(),wi=(d.getDay()+6)%7,dw=7-wi,dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),dm=Math.max(0,dim-d.getDate()+1-dw-7),c=tvCap();return{w:c*dw/7,n:c,m:c*dm/7,dw,dm}}
+const tvList=k=>L('closed').filter(t=>t.hz==k&&t.est>0),tvUsed=(k,skip)=>tvList(k).filter(t=>t!==skip).reduce((a,t)=>a+tvRem(t),0),tvFree=(k,skip)=>Math.max(0,tvCaps()[k]-tvUsed(k,skip));
+function tvPlace(t,k){const need=tvRem(t),fr=tvFree(k,t);if(need>fr+.001){toast('Doesn’t fit: needs '+tvH(need)+', only '+tvH(fr)+' free in '+TVN[k]+'.',4200);return false}t.hz=k;touch(t);return true}
+// a new week moves Next Week into This Week; a new month clears This Month (it no longer means the same days)
+function tvRoll(){if(!S||!S.tasks)return;const d=new Date(),w=dk(new Date(d-((d.getDay()+6)%7)*864e5)),m=today().slice(0,7),o=S.tvw;if(!o){S.tvw={w,m};return}if(o.w===w)return;S.tasks.forEach(t=>{if(t.hz=='n')t.hz='w';else if(t.hz=='m'&&o.m!==m)t.hz=null});S.tvw={w,m}}
+function tvMenu(t){const need=tvRem(t);return `<div class="ppl">${TVB.map(([k,n])=>{const fr=tvFree(k,t),no=t.est>0&&need>fr+.001;return `<button class="ppr" data-a="tvset" data-id="${t.id}" data-v="${k}"><span class="g2">${n}<small>${no?'Won’t fit: needs '+tvH(need)+', '+tvH(fr)+' free':tvH(fr)+' free'}</small></span>${t.hz==k?I.ck:''}</button>`}).join('')}<button class="ppr" data-a="tvset" data-id="${t.id}" data-v=""><span class="g2">Not scheduled</span>${t.hz?'':I.ck}</button></div><div class="ppf"><button class="lnk" data-a="tvest" data-id="${t.id}">${t.est>0?'Estimate '+tvH(t.est)+' · change':'Set time estimate'}</button></div>`}
+const tvBadge=t=>t.hz&&t.est>0?`<span class="tvb">${TVS[t.hz]} · ${tvH(tvRem(t))}</span>`:'';
+function tvCard(){const cl=L('closed');if(!cl.length)return '';const c=tvCaps(),
+chip=(t,act,lab)=>`<button class="tvc" data-a="${act||'tvm'}" data-id="${t.id}" style="--pc:${PC[tpri(t)]}"><i></i><span>${esc(t.name)}</span><em>${lab||tvH(tvRem(t))}</em></button>`,
+row=([k,n])=>{const u=tvUsed(k),cap=c[k],over=u>cap+.001,pc=cap>0?Math.min(100,Math.round(u/cap*100)):(u>0?100:0),ts=tvList(k),sub=k=='w'?c.dw+(c.dw>1?' days left':' day left'):k=='n'?'Monday to Sunday':c.dm?c.dm+' days after next week':'The month ends before this slot';
+return `<div class="tvr"><div class="row sp"><div><b>${n}</b><div class="m">${sub}</div></div><span class="tvn${over?' bad':''}">${tvH(u)} / ${tvH(cap)}</span></div><div class="tvbar${over?' over':''}"><i style="width:${pc}%"></i></div>${ts.length?`<div class="tvch">${ts.map(t=>chip(t)).join('')}</div>`:''}</div>`},
+out=cl.filter(t=>t.est>0&&tvRem(t)>0&&!t.hz),ne=cl.filter(t=>!(t.est>0));
+return `<div class="card tvcard"><div class="tvhd"><div class="tvt"><b>Time horizon</b><div class="m">Only what truly fits · ${tvH(tvCap())} per week</div></div><button class="ib" data-a="tvhelp" aria-haspopup="dialog" aria-label="How Time horizon works">${I.help}</button></div><div class="tvact"><button class="pb sm" data-a="tvcap">Hours</button><button class="pb sm fill" data-a="tvauto">Auto-fit</button></div>${TVB.map(row).join('')}${out.length?`<div class="tvr"><b>Doesn’t fit yet</b><div class="m">Tap one to place it or change its estimate</div><div class="tvch">${out.map(t=>chip(t)).join('')}</div></div>`:''}${ne.length?`<div class="tvr"><b>Needs an estimate</b><div class="m">Add the hours so it can be placed</div><div class="tvch">${ne.map(t=>chip(t,'tvest','Add hours')).join('')}</div></div>`:''}</div>`}
+const TVHELP=`<div class="tvx"><p>This card shows what truly fits into your time. It protects you from planning more than you can do.</p>
+<h4>How to use it</h4>
+<ol><li>Add the hours a task needs. Tap it under “Needs an estimate”, or open the task, choose Time, then “Set time estimate”.</li>
+<li>Tap a task and choose This Week, Next Week or This Month.</li>
+<li>Or tap Auto-fit, and the app places your tasks by priority.</li></ol>
+<h4>How the check works</h4>
+<ul><li>Hours sets the time you can truly give in one full week.</li>
+<li>Only unfinished work counts. When you tick actionables, hours come back.</li>
+<li>A task only enters a slot if it fits. If not, the app shows how many hours are missing.</li>
+<li>This Week gets smaller each day, because fewer days remain.</li>
+<li>This Month means the days after next week until the month ends.</li></ul>
+<h4>Example</h4>
+<div class="ex"><p style="color:var(--t)">It is Friday and your capacity is 10 hours per week. This Week has 3 days left, so it holds 4.3 hours.</p>
+<ul><li><b>Client onboarding</b> needs 3.5 hours. It fits, and 0.8 hours stay free.</li>
+<li><b>Report system</b> needs 3 hours. It does not fit, so try Next Week.</li>
+<li><b>Study OS</b> is an 8-hour task that is half done. Only 4 hours count.</li></ul></div>
+<h4>Good to know</h4>
+<ul><li>A full bar means the slot has no room left. It does not mean you are late.</li>
+<li>On a new week, Next Week moves into This Week. On a new month, This Month is cleared.</li>
+<li>Tasks that do not fit stay under “Doesn’t fit yet”. Tasks without hours wait under “Needs an estimate”.</li></ul></div>`;
 function vTasks(){const cl=L('closed'),op=L('open'),t=cur(),rev=op.filter(x=>age(x)>=21).length;
-const left=`<div class="card"><div class="row sp pad"><div><b>Closed list</b><div class="m">Fixed size · ${CAP} slots</div></div><div class="row" style="gap:10px"><span class="sl">${Array.from({length:CAP},(_,i)=>`<i class="${i<cl.length?'on':''}"></i>`).join('')}</span><span class="m">${cl.length}/${CAP}</span></div></div>${cl.map(x=>`<div class="row trow${t&&x.id==t.id?' on':''}" data-a="selT" data-id="${x.id}"><div class="g"><b class="tn">${esc(x.name)}</b><div class="tmeta">${cchip(tcat(x))}<span class="m${ready(x)?' ok':''}">${ready(x)?'Ready to archive':actv(x)?'Active: '+esc(actv(x).name):'No active scope'}</span></div></div><div class="tright">${ready(x)?`<button class="pb sm" data-a="arch" data-id="${x.id}">Archive</button>`:''}${ring(prog(x),44,5,prog(x)+'',12)}<button class="ib" data-a="tedit" data-id="${x.id}" aria-label="Manage ${esc(x.name)}">${I.more}</button></div></div>`).join('')}</div>
-<div class="card"><div class="row" style="padding:6px 6px 6px 10px"><div class="row trow" style="border:0;flex:1;min-height:50px" data-a="togOpen">${UI.open?I.dn:I.rt}<div class="g"><b class="h">Open list</b><span class="m">${op.length} tasks · no limit</span></div>${rev?`<span class="pill">${rev} to review</span>`:''}</div><button class="ib" data-a="addT" aria-label="Add task to Open list">${I.pl}</button></div>${UI.open?(cl.length>=CAP?'<div class="m pad" style="border-top:1px solid var(--b)">Closed list is full: swapping in sends one task back here</div>':'')+OLB(op):''}</div>`;
+const left=`<div class="card"><div class="row sp pad"><div><b>Closed list</b><div class="m">Fixed size · ${CAP} slots</div></div><div class="row" style="gap:10px"><span class="sl">${Array.from({length:CAP},(_,i)=>`<i class="${i<cl.length?'on':''}"></i>`).join('')}</span><span class="m">${cl.length}/${CAP}</span></div></div>${cl.map(x=>`<div class="row trow${t&&x.id==t.id?' on':''}" data-a="selT" data-id="${x.id}"><div class="g"><b class="tn">${esc(x.name)}</b><div class="tmeta">${cchip(tcat(x))}${tvBadge(x)}<span class="m${ready(x)?' ok':''}">${ready(x)?'Ready to archive':actv(x)?'Active: '+esc(actv(x).name):'No active scope'}</span></div></div><div class="tright">${ready(x)?`<button class="pb sm" data-a="arch" data-id="${x.id}">Archive</button>`:''}${ring(prog(x),44,5,prog(x)+'',12)}<button class="ib" data-a="tedit" data-id="${x.id}" aria-label="Manage ${esc(x.name)}">${I.more}</button></div></div>`).join('')}</div>
+${tvCard()}<div class="card"><div class="row" style="padding:6px 6px 6px 10px"><div class="row trow" style="border:0;flex:1;min-height:50px" data-a="togOpen">${UI.open?I.dn:I.rt}<div class="g"><b class="h">Open list</b><span class="m">${op.length} tasks · no limit</span></div>${rev?`<span class="pill">${rev} to review</span>`:''}</div><button class="ib" data-a="addT" aria-label="Add task to Open list">${I.pl}</button></div>${UI.open?(cl.length>=CAP?'<div class="m pad" style="border-top:1px solid var(--b)">Closed list is full: swapping in sends one task back here</div>':'')+OLB(op):''}</div>`;
 let d=`<div class="card pad" style="text-align:center"><b class="ct">No active task</b><p class="m" style="margin:8px 0 ${cl.length&&!DT()?'14px':'0'}">${cl.length?(DT()?'Choose one task from the Closed list on the left.':'Choose one task from your Closed list to work on.'):'Your Closed list is empty. Swap a task in from the Open list.'}</p>${cl.length&&!DT()?'<button class="pb fill" data-a="tsub2" data-t="lists">Choose from Closed list</button>':''}</div>`;
 if(t){const p=prog(t),a=actv(t),bl=t.scopes.filter(s=>s!==a&&!sdone(s)),dn=t.scopes.filter(sdone);
-d=`<div class="dh"><div class="dhmain"><div class="dhinfo"><h2 class="h"><button class="rn" data-a="tedit" data-id="${t.id}" aria-label="Rename ${esc(t.name)}">${esc(t.name)}</button></h2><span class="m">In the Closed list · ${t.scopes.length} scopes · ${subsOf(t).length} actionables</span><div class="pcrow"><span class="m">Category</span><button class="dd" data-a="khdd" data-k="cat" aria-haspopup="dialog"><span class="dv">${tcat(t)?esc(tcat(t).name):'None'}</span>${I.dn}</button><span class="m">Priority</span><button class="dd" data-a="khdd" data-k="pri" aria-haspopup="dialog"><span class="dv">${PL[tpri(t)]}</span>${I.dn}</button></div></div><div class="dhprog">${ring(p,78,8,p+'%',21,null,tier(p))}<span class="dhlab">of this task done</span></div></div>${fxBlock('t',t.id,'',false)}</div>${ready(t)?doneCheck(t):''}<div class="row sp" style="margin-bottom:8px"><b>Active scope</b>${DT()?'<span class="m">One at a time</span>':`<button class="pb add" data-a="addS">${I.pl} Add Scope</button>`}</div>${a?scopeCard(t,a,1):'<div class="card pad m">No active scope. Make one active from the backlog.</div>'}
+d=`<div class="dh"><div class="dhmain"><div class="dhinfo"><h2 class="h"><button class="rn" data-a="tedit" data-id="${t.id}" aria-label="Rename ${esc(t.name)}">${esc(t.name)}</button></h2><span class="m">In the Closed list · ${t.scopes.length} scopes · ${subsOf(t).length} actionables</span><div class="pcrow"><span class="m">Category</span><button class="dd" data-a="khdd" data-k="cat" aria-haspopup="dialog"><span class="dv">${tcat(t)?esc(tcat(t).name):'None'}</span>${I.dn}</button><span class="m">Priority</span><button class="dd" data-a="khdd" data-k="pri" aria-haspopup="dialog"><span class="dv">${PL[tpri(t)]}</span>${I.dn}</button><span class="m">Time</span><button class="dd" data-a="khdd" data-k="hz" aria-haspopup="dialog"><span class="dv">${t.hz&&t.est>0?TVN[t.hz]:'Not scheduled'}</span>${I.dn}</button></div></div><div class="dhprog">${ring(p,78,8,p+'%',21,null,tier(p))}<span class="dhlab">of this task done</span></div></div>${fxBlock('t',t.id,'',false)}</div>${ready(t)?doneCheck(t):''}<div class="row sp" style="margin-bottom:8px"><b>Active scope</b>${DT()?'<span class="m">One at a time</span>':`<button class="pb add" data-a="addS">${I.pl} Add Scope</button>`}</div>${a?scopeCard(t,a,1):'<div class="card pad m">No active scope. Make one active from the backlog.</div>'}
 <div class="bc"><div class="card"><div class="row pad"><b>Backlog</b><span class="pill">${bl.length}</span><span class="m">Hidden from Today until you pick one</span></div>${bl.map(s=>`<div class="row srow"><span style="flex:1"><button class="rn" data-a="renS" data-s="${s.id}" aria-label="Rename ${esc(s.name)}">${esc(s.name)}</button> <span class="m">· ${s.subs.length} actionables</span></span><button class="pb" data-a="mkAct" data-s="${s.id}">Make active</button></div>${fxBlock('s',s.id,'',true,'fxpv')}`).join('')}</div>${dn.length?`<div class="card"><div class="row pad"><b>Completed</b><span class="pill">${dn.length}</span></div>${dn.map(compRow).join('')}</div>`:''}</div>${DT()?`<button class="btn" data-a="addS">${I.pl} Add Scope</button>`:''}`}
 const cap=`<div class="cap"><button class="tab${UI.tsub=='active'?' sel':''}" data-a="tsub2" data-t="active" aria-label="Active task">${I.tod} Active task</button><button class="tab${UI.tsub!='active'?' sel':''}" data-a="tsub2" data-t="lists" aria-label="Open and Closed lists">${I.lst} Lists</button></div>`;
 return DT()?head('Tasks')+`<div class="tgrid"><div>${left}</div><div>${d}</div></div>`:head('Tasks',cap)+(UI.tsub=='active'?`<div>${d}</div>`:`<div>${left}</div>`)}
@@ -1244,7 +1318,7 @@ const NT=k=>S.nt.f[k],G=()=>S.nt.g,pad=n=>String(n).padStart(2,'0'),hm=d=>pad(d.
 const inQ=m=>{const a=tm(G().qs),b=tm(G().qe);return a>b?(m>=a||m<b):(m>=a&&m<b)};
 const store=()=>{bump();try{localStorage.setItem('htk',JSON.stringify(S))}catch(e){}push();bgSync()};
 function toast(t,ms){let e=$('#ts');if(!e){e=document.createElement('div');e.id='ts';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||1400)}
-function norm(){ensureCats();if(S.cur&&!cur())S.cur=null;S.tasks.forEach(t=>{if(!actv(t)){const n=t.scopes.find(s=>!sdone(s)&&s.subs.length)||t.scopes.find(s=>!sdone(s));t.active=n?n.id:null}})}
+function norm(){ensureCats();tvRoll();if(S.cur&&!cur())S.cur=null;S.tasks.forEach(t=>{if(!actv(t)){const n=t.scopes.find(s=>!sdone(s)&&s.subs.length)||t.scopes.find(s=>!sdone(s));t.active=n?n.id:null}})}
 // ---- Done when + Notes (task, scope, actionable; never the physical action).
 // They are stored in the database (table item_notes, one row per field, every edit kept as a revision).
 // This device keeps a cache plus a queue of edits that are not saved yet, so nothing is lost offline.
@@ -1281,6 +1355,7 @@ function fxMigrate(){let n=0;const mv=(o,k,a,b)=>['dw','note'].forEach(f=>{if(o[
 (S.tasks||[]).forEach(t=>{mv(t,'t',t.id,'');(t.scopes||[]).forEach(s=>{mv(s,'s',s.id,'');(s.subs||[]).forEach(u=>mv(u,'u',s.id,u.id))})});if(n){fxSave();store();fxPush(0)}return n}
 const fxExport=()=>{const o={};Object.keys(FX).forEach(k=>{if(FX[k].b)o[k]=FX[k].b});return o};
 function fxImport(m){Object.keys(m||{}).forEach(k=>{if(typeof m[k]=='string'&&/^[tsu]\|/.test(k))fxSet(k,m[k].slice(0,1000))})}
+I.help=sv('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/>',22);
 I.note=sv('<path d="M6 3.5h8l4 4v12.2a.8.8 0 0 1-.8.8H6.8a.8.8 0 0 1-.8-.8z"/><path d="M14 3.5V8h4"/><path d="M9 13h6M9 16.5h4"/>',20);
 // one quiet icon in the actionable's own row, only while it has no Done when / Notes yet
 const fxIcon=(sid,u)=>{const id='u|'+sid+'|'+u.id;if(u.td||(UI.fx&&UI.fx.i==id)||fxVal(fxKey('u',sid,u.id,'dw'))||fxVal(fxKey('u',sid,u.id,'note')))return '';return `<button class="ib fxi" data-a="fxc" data-i="${id}" aria-label="Add done when or notes" title="Add done when or notes">${I.note}</button>`};
@@ -1551,7 +1626,7 @@ kcatp:()=>{UI.cd=OV.f.filter(id=>CT().some(c=>c.id==id));popShow(catPopHtml(),42
 kcdr:d=>{if(!d.c)UI.cd=[];else UI.cd=UI.cd.includes(d.c)?UI.cd.filter(x=>x!=d.c):UI.cd.concat(d.c);catPopRe()},
 kcclr:()=>{UI.cd=[];catPopRe()},
 kcapp:()=>{OV.f=UI.cd.slice();ovSave();popHide();R()},
-khdd:d=>{const t=cur();if(!t)return;if(d.k=='pri')popShow(`<div class="ppl">${PRI.map(p=>`<button class="ppr" data-a="khset" data-k="pri" data-v="${p[0]}"><span style="color:${PC[p[0]]};display:flex">${pico(p[0],18)}</span><span class="g2">${p[1]}</span>${tpri(t)==p[0]?I.ck:''}</button>`).join('')}</div>`,220,'menu');else popShow(`<div class="ppl">${CT().map(c=>`<button class="ppr" data-a="khset" data-k="cat" data-v="${c.id}"><i class="cdot" style="--cc:${hx(c.color)}"></i><span class="g2">${esc(c.name)}</span>${t.cat==c.id?I.ck:''}</button>`).join('')}<button class="ppr" data-a="khset" data-k="cat" data-v=""><i class="cdot"></i><span class="g2">No category</span>${tcat(t)?'':I.ck}</button></div><div class="ppf"><button class="lnk" data-a="kcats">Edit categories</button></div>`,240,'menu')},
+khdd:d=>{const t=cur();if(!t)return;if(d.k=='hz'){popShow(tvMenu(t),270,'menu');return}if(d.k=='pri')popShow(`<div class="ppl">${PRI.map(p=>`<button class="ppr" data-a="khset" data-k="pri" data-v="${p[0]}"><span style="color:${PC[p[0]]};display:flex">${pico(p[0],18)}</span><span class="g2">${p[1]}</span>${tpri(t)==p[0]?I.ck:''}</button>`).join('')}</div>`,220,'menu');else popShow(`<div class="ppl">${CT().map(c=>`<button class="ppr" data-a="khset" data-k="cat" data-v="${c.id}"><i class="cdot" style="--cc:${hx(c.color)}"></i><span class="g2">${esc(c.name)}</span>${t.cat==c.id?I.ck:''}</button>`).join('')}<button class="ppr" data-a="khset" data-k="cat" data-v=""><i class="cdot"></i><span class="g2">No category</span>${tcat(t)?'':I.ck}</button></div><div class="ppf"><button class="lnk" data-a="kcats">Edit categories</button></div>`,240,'menu')},
 khset:d=>{const t=cur();if(!t)return;if(d.k=='pri')t.pri=d.v;else t.cat=d.v||null;touch(t);popHide();save()},
 ktpick:d=>{const h=$(d.k=='pri'?'#tpri':'#tcat');if(!h)return;h.value=d.k=='cat'&&h.value==d.v?'':d.v;document.querySelectorAll(d.k=='pri'?'.pkb':'.pkc [data-k=cat]').forEach(b=>b.classList.toggle('on',b.dataset.v==h.value))},
 ktnew:d=>{UI.dr={n:val('tn'),p:val('tpri'),c:val('tcat'),w:d.w,id:d.id};UI.ce={x:null,del:null,last:null};A.kcadd()},
@@ -1800,6 +1875,15 @@ document.addEventListener('pointermove',mv);document.addEventListener('pointerup
 // tap the empty part of an actionable row (not the tick, text, buttons or fields) to show or hide its note icon
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||UI.swipe)return;const row=t.closest('.sub[data-uid]');if(!row||t.closest('button,input,textarea,label,a,.fx,.sgrip'))return;
 const id=row.dataset.uid,on=UI.usel!=id;UI.usel=on?id:null;document.querySelectorAll('.sub.sel').forEach(r=>r.classList.remove('sel'));if(on)row.classList.add('sel')});
+
+Object.assign(A,{
+tvhelp:()=>ask('How Time horizon works',TVHELP,null,null,null,'tvh'),
+tvm:d=>{const t=tget(d.id);if(t)popShow(tvMenu(t),270,'menu')},
+tvset:d=>{const t=tget(d.id);if(!t)return;popHide();if(!d.v){t.hz=null;touch(t);save();return}if(!(t.est>0)){A.tvest({id:t.id,then:d.v});return}if(tvPlace(t,d.v))save()},
+tvest:d=>{popHide();const t=tget(d.id);if(!t)return;ask('Time estimate','<p class="m">'+esc(t.name)+'</p><p class="m" style="margin-top:6px">Total hours this task needs from start to finish. Only the hours still left count, so ticking actionables frees room.</p><label for="tve">Hours</label><input class="inp" id="tve" type="number" inputmode="decimal" min="0.5" max="200" step="0.5" value="'+(t.est>0?t.est:'')+'">','Save',()=>{const v=Math.round(parseFloat(val('tve'))*2)/2;if(!(v>=.5&&v<=200))return false;t.est=v;touch(t);if(d.then)tvPlace(t,d.then)})},
+tvcap:()=>ask('Hours per week','<p class="m">How many focused hours you can truly give your Closed list in one full week. A low honest number beats an overfull plan.</p><label for="tvc">Hours per week</label><input class="inp" id="tvc" type="number" inputmode="decimal" min="1" max="100" step="0.5" value="'+tvCap()+'">','Save',()=>{const v=Math.round(parseFloat(val('tvc'))*2)/2;if(!(v>=1&&v<=100))return false;S.tv={cap:v}}),
+tvauto:()=>ask('Auto-fit','<p class="m">This replaces your current placement. Tasks go in by priority, each into the first slot where it truly fits. Tasks that do not fit stay out.</p>','Auto-fit',()=>{const c=tvCaps(),free={w:c.w,n:c.n,m:c.m},cl=L('closed'),old=new Map(cl.map(t=>[t.id,t.hz||null])),ord=cl.filter(t=>t.est>0&&tvRem(t)>0).sort((a,b)=>prk(a)-prk(b));cl.forEach(t=>{t.hz=null});let n=0;ord.forEach(t=>{const r=tvRem(t),k=['w','n','m'].find(k=>r<=free[k]+.001);if(k){t.hz=k;free[k]-=r;n++}});cl.forEach(t=>{if((t.hz||null)!==old.get(t.id))touch(t)});toast(n+' placed, '+(ord.length-n)+' do not fit',3500)})
+});
 
 R();
 </script></body></html>
