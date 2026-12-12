@@ -702,6 +702,7 @@ textarea.inp{height:auto;min-height:60px;padding:12px 13px;line-height:1.5;resiz
 .dhprog svg{display:block}
 .dhlab{font-size:var(--f-micro);letter-spacing:.1em;text-transform:uppercase;color:var(--m-2);font-weight:800;text-align:left}
 .dh h2{font-size:var(--f-h1);font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.15}
+.dsec-cap{order:0}
 .dsec-focus{order:1}
 .dsec-rem{order:2}
 .dsec-habits{order:3}
@@ -1001,6 +1002,7 @@ input.pop{animation:pop-in2 .28s var(--e)}
   .hl .hrow{min-height:74px}
 }
 
+@media (min-width:700px){.dsec-cap{grid-column:1/-1}.dband1{grid-template-columns:minmax(0,1fr)}.dband1 .dhero{justify-content:flex-start}}
 </style></head><body><div id="app"></div><div id="gate"></div><div id="modal"></div><div id="pop"></div>
 <script>
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>Math.random().toString(36).slice(2,9);
@@ -1303,6 +1305,8 @@ return `<div class="card pad dck"><b class="ct">Is it really done?</b><p class="
 Object.assign(A,{fxe:d=>{fxClose();UI.fx={i:d.i,f:d.f,pos:null};R()},fxc:d=>{fxClose();UI.fx={i:d.i,f:'both',pos:null};R()},fxx:()=>fxClose(),dyes:d=>A.arch(d),dno:d=>{const t=tget(d.id),s=t&&t.scopes[t.scopes.length-1];if(s)A.addSub({s:s.id})}});
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.fx)return;const[k,a,b]=el.dataset.fx.split('|');if(!fxObj(k,a,b))return;if(UI.fx)UI.fx.pos=el.selectionStart;fxSet(el.dataset.fx,el.value.slice(0,1000));fxStat()});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.fx)setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.fx))fxClose()},200)});
+Object.assign(A,{qcAdd:()=>{const n=val('qc').trim();if(!n)return;S.tasks.push({id:uid(),name:n,list:'open',scopes:[],active:null,touched:Date.now(),pri:'med',cat:null});save();toast('Added to Open list');if(DT())setTimeout(()=>{const e=$('#qc');if(e)e.focus()},50)},qInt:()=>{S.plan.ints.push({id:uid(),t:new Date().toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}),x:'Interruption (sort later)',m:15,s:''});save();toast('Logged 15 min')}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='qc'){e.preventDefault();A.qcAdd()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&e.target.dataset&&e.target.dataset.fx){e.preventDefault();fxClose()}});
 setInterval(()=>{if(!document.hidden){try{fxMigrate()}catch(e){}if(CS.sess){fxSync();fxPull()}}},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CS.sess){fxSync();fxPull()}});window.addEventListener('online',()=>{fxSync();fxPull()});
@@ -1443,36 +1447,21 @@ function helpCard(k){const h=HELP[k],gs=TKS[k];return `<div class="card ncard" i
 function vHelp(){return `<div class="hhead row"><span class="nic" style="width:52px;height:52px">${I.q}</span><div style="flex:1;min-width:0"><h1 class="hh">Reminders help</h1><div class="m">What each reminder does and how to use it</div></div><button class="pb g2" data-a="rhback">${DT()?'Back to Reminders':I.bk+' Back'}</button></div><div class="note" style="margin-top:0">Every reminder follows one rule: tell you only when it can change what you do next. Reminders are grouped by the part of the app they belong to.</div>${GRP.map(([n,ks])=>`<div class="row sp" style="margin:22px 4px 10px"><h2 class="h" style="font-size:22px">${n}</h2><span class="pill">${ks.length} reminders</span></div><div class="hgrid">${ks.map(helpCard).join('')}</div>`).join('')}`}
 function vDash(){
 const t=today(),lg=S.log[t]||{},hs=S.habits.filter(h=>due(h,new Date())),n=hs.filter(h=>lg[h.id]).length,p=hs.length?Math.round(n/hs.length*100):0;
-const cl=L('closed'),act=cur(),P=S.plan||newPlan();
-const pl=P.focus.reduce((a,f)=>a+f.est,0),av=P.focus.reduce((a,f)=>a+f.act,0),it=P.ints.reduce((a,x)=>a+x.m,0);
-const waiting=ACT.length,live=ACT.filter(n=>!n.dismiss);
+const cl=L('closed'),P=S.plan||newPlan(),live=ACT.filter(x=>!x.dismiss),it=P.ints.reduce((a,x)=>a+x.m,0);
 const hrows=hs.map(h=>{const dn=!!lg[h.id],st=streak(h,0)+(dn?1:0);return `<label class="drow" style="--hc:${h.color}"><input type="checkbox" data-hc="${h.id}"${dn?' checked':''} style="--c2:${h.color}"><span class="dt">${esc(h.name)}</span>${h.time?`<span class="m dts">${esc(h.time)}</span>`:''}${st>0?`<span class="streak">${I.fl}${st}</span>`:''}</label>`}).join('');
-const tiles=[['Habits done',n+' / '+hs.length,hs.length?((hs.length-n)+' still to go'):'none scheduled'],['Closed list',cl.length+' / '+CAP,'active tasks'],['Waiting',String(waiting),waiting?(waiting===1?'reminder now':'reminders now'):'nothing queued'],['Focus',String(P.focus.length),'planned block'+(P.focus.length===1?'':'s')]];
-let foc='';
-if(act){const sc=actv(act),u=sc&&sc.subs.find(x=>!x.td),pr=prog(act);
-foc=`<div class="card dfocus"><div class="dfh"><div class="dfn">${esc(act.name)}</div><button class="ib" data-a="tedit" data-id="${act.id}" aria-label="Manage ${esc(act.name)}">${I.more}</button></div>
-<div class="dfm">${sc?`<span class="dfc">${esc(sc.name)}</span>`:''}<span class="m">${act.scopes.length} scopes · ${subsOf(act).length} actionables</span></div>
-<div class="dnext"><div class="dnl">Next action</div><b>${u?esc(u.t):'No open actionables'}</b>${u&&u.a?`<div class="doa"><span class="dol">DO</span><span>${esc(u.a)}</span></div>`:''}</div>
-<div class="dfp">${ringG(pr,50,5,pr+'',12)}<span class="m">${pr}% of this task is done</span></div>
-<button class="btn" data-a="dashT">${I.tsk} Open task</button></div>`}
-else foc=`<div class="card dfocus"><div class="dempty"><span class="nic">${I.tsk}</span><div><b>No active task</b><div class="m">Move one task from the Open list into the Closed list to start working.</div></div></div><button class="btn" data-a="tab" data-t="t">${I.tsk} Open task list</button></div>`;
-const trows=cl.slice(0,DT()?6:4).map(x=>`<div class="drow" data-a="dashSel" data-id="${x.id}"><span class="dt">${esc(x.name)}</span><span class="m dts">${ready(x)?'Ready to archive':actv(x)?esc(actv(x).name):'No active scope'}</span>${ringG(prog(x),34,4,prog(x)+'',10)}</div>`).join('');
-const rems=live.length?`<div class="drem">${live.map(n=>nHtml(n,1)).join('')}</div>`:`<div class="card dempty inl"><span class="nic">${I.bell}</span><div><b>Nothing is waiting for you</b><div class="m">Reminders show up here when they can change what you do next.</div></div></div>`;
-const pct=pl?Math.min(100,Math.round(av/pl*100)):0;
+const three=P.focus.map((f,i)=>{const tk=tget(f.taskId);if(!tk)return'';const k='ABC'[i],a=actv(tk),u=a&&a.subs.find(x=>!x.td);return `<div class="drow" style="gap:10px;flex-wrap:wrap"><b class="ltr" style="background:${LC[k]}">${k}</b><span class="dt" style="min-width:0;flex:1 1 140px"><b class="ftn ${f.done?'done':''}">${esc(tk.name)}</b><span class="m" style="display:block">${f.done?'Done':u?esc(u.t):'No open actionables'} · ${fm(f.act)} of ${fm(f.est)}</span></span><button class="pb${f.run?' fill':''}" data-a="tim" data-i="${i}">${f.run?'Stop':'Start'}</button><button class="pb g2" data-a="fdone" data-i="${i}">${f.done?'Undo':'Done'}</button></div>`}).join('');
+const th=P.focus.length?`<div class="card dlist">${three}<div class="drow"><span class="dt m">${it?fm(it)+' interrupted today':'No interruptions today'}</span><button class="pb g2" data-a="qInt">Log interruption</button></div></div>`:`<div class="card dfocus"><div class="dempty"><span class="nic">${I.tsk}</span><div><b>No plan yet</b><div class="m">${cl.length?'Pick up to 3 tasks from your Closed list.':'Your Closed list is empty. Swap a task in first.'}</div></div></div>${cl.length?'<button class="btn" data-a="pickF">Pick today’s 3</button>':`<button class="btn" data-a="tab" data-t="t">${I.tsk} Open tasks</button>`}</div>`;
+const rd=cl.filter(ready),ev=new Date().getHours()>=17&&P.focus.length;
+const prm=rd.map(x=>`<div class="drow"><span class="dt">${esc(x.name)}</span><span class="m dts">looks done</span><button class="pb sm" data-a="arch" data-id="${x.id}">Archive</button></div>`).join('')+(ev?`<div class="drow"><span class="dt">Evening review</span><button class="pb g2" data-a="rev">Review</button></div>`:'');
 return head('Today')+`<div class="dash">
-<div class="dband dband1">
-<div class="card hero dhero"><div class="pc">${ring(p,124,11,p+'%',34,p===0?'rgba(255,255,255,.26)':undefined)}</div><div class="dhc"><div class="hl3">Habits today</div><div class="dnum">${n}<span class="dsub">/ ${hs.length}</span></div><div class="m">${hs.length?(n>=hs.length?'Everything is done for today':(hs.length-n)+' habit'+(hs.length-n>1?'s':'')+' still to go'):'Nothing is scheduled today'}</div></div></div>
-<div class="dtiles">${tiles.map(x=>`<div class="dtile"><div class="dl2">${x[0]}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
-</div>
+<div class="dband dband1"><div class="card hero dhero"><div class="pc">${ring(p,124,11,p+'%',34,p===0?'rgba(255,255,255,.26)':undefined)}</div><div class="dhc"><div class="hl3">Habits today</div><div class="dnum">${n}<span class="dsub">/ ${hs.length}</span></div><div class="m">${hs.length?(n>=hs.length?'Everything is done for today':(hs.length-n)+' habit'+(hs.length-n>1?'s':'')+' still to go'):'Nothing is scheduled today'}</div></div></div></div>
 <div class="dband dband2">
-<section class="dsec dsec-focus"><div class="dsech"><h2>Focus</h2><button class="lnk" data-a="tab" data-t="t">All tasks</button></div>${foc}</section>
-<section class="dsec dsec-habits"><div class="dsech"><h2>Habits</h2><button class="lnk" data-a="addH">+ Add habit</button></div><div class="card dlist">${hrows||'<p class="m pad">No habits scheduled today.</p>'}</div></section>
-<section class="dsec dsec-closed"><div class="dsech"><h2>Closed list</h2><button class="lnk" data-a="tab" data-t="t">All tasks</button></div><div class="card dlist">${trows||'<p class="m pad">Your Closed list is empty.</p>'}</div></section>
+<section class="dsec dsec-cap"><div class="card pad"><div class="row introw"><input class="inp" id="qc" placeholder="Capture an idea. Press Enter." aria-label="Quick capture to Open list" autocomplete="off"><button class="pb fill" data-a="qcAdd">Add</button></div></div></section>
+<section class="dsec dsec-focus"><div class="dsech"><h2>Today’s 3</h2>${P.focus.length?'<button class="lnk" data-a="pickF">Change</button>':''}</div>${th}</section>
+<section class="dsec dsec-habits"><div class="dsech"><h2>Habits</h2></div><div class="card dlist">${hrows||'<p class="m pad">No habits scheduled today.</p>'}</div></section>
+${prm?`<section class="dsec dsec-closed"><div class="dsech"><h2>Needs you</h2></div><div class="card dlist">${prm}</div></section>`:''}
 </div>
-<div class="dband dband3">
-<section class="dsec dsec-rem"><div class="dsech"><h2>Reminders</h2><button class="lnk" data-a="tab" data-t="n">Manage</button></div>${rems}</section>
-<section class="dsec dsec-plan"><div class="dsech"><h2>Daily plan</h2><button class="lnk" data-a="tab" data-t="p">Open plan</button></div><div class="card dplan"><div class="dp"><span>Planned</span><b>${fm(pl)}</b></div><div class="dp"><span>Actual</span><b>${fm(av)}</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="m">${P.focus.length} focus block${P.focus.length===1?'':'s'}${it?' · '+fm(it)+' interrupted':''}</div></div></section>
-</div>
+${live.length?`<div class="dband dband3"><section class="dsec dsec-rem"><div class="dsech"><h2>Reminders</h2></div><div class="drem">${live.map(x=>nHtml(x,1)).join('')}</div></section></div>`:''}
 </div>`}
 function vRem(){if(UI.rh)return vHelp();const k=UI.rk&&FN(UI.rk)?UI.rk:null,dt=DT(),hb=`<button class="pb g2" data-a="rhelp" data-k="">${I.q} Help</button>`;let top;
 if(dt)top=`<header class="tb"><div class="tbl"><h1>Reminders</h1><span class="m tbd">${dlab()}</span></div><div class="tbm">${hb}</div><div class="tbr"></div></header>`;else if(k)top=`<div class="mh row"><button class="ib sq" data-a="rk" data-k="" aria-label="Back to Reminders">${I.bk}</button><div style="flex:1;min-width:0"><h1 class="mt">${esc(FN(k)[2])}</h1><div class="m">Pop-up settings</div></div>${swh(k,NT(k).on,FN(k)[2])}</div>`;else top=`<div class="top"><div><h1>Reminders</h1><div class="m">Make every pop-up sound like you</div></div>${hb}</div>`;

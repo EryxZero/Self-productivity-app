@@ -1,5 +1,5 @@
 // Service worker: offline app shell, push reminders with action buttons, button clicks.
-const CACHE='htk-shell-v3';
+const CACHE='htk-shell-v4';
 const SHELL=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','icons/apple-touch-icon.png','nudge-192.png','nudge-96.png','badge-96.png'];
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))))});
