@@ -703,11 +703,12 @@ textarea.inp{height:auto;min-height:60px;padding:12px 13px;line-height:1.5;resiz
 .dhlab{font-size:var(--f-micro);letter-spacing:.1em;text-transform:uppercase;color:var(--m-2);font-weight:800;text-align:left}
 .dh h2{font-size:var(--f-h1);font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.15}
 .dsec-cap{order:0}
+.dhero{order:-1}
 .dsec-active{order:2;gap:12px}
 .dsec-focus{order:1}
-.dsec-rem{order:2}
-.dsec-habits{order:3}
-.dsec-closed{order:4}
+.dsec-rem{order:3}
+.dsec-habits{order:4}
+.dsec-closed{order:5}
 .dsec-plan{order:5}
 .dnum{
   font-size:clamp(36px,10vw,54px);font-weight:800;letter-spacing:-.05em;line-height:1;margin:4px 0 6px;
@@ -1003,7 +1004,29 @@ input.pop{animation:pop-in2 .28s var(--e)}
   .hl .hrow{min-height:74px}
 }
 
-@media (min-width:700px){.dsec-cap,.dsec-active{grid-column:1/-1}.dsec-active{order:5}.dband1{grid-template-columns:minmax(0,1fr)}.dband1 .dhero{justify-content:flex-start}}
+.dmain,.drail{display:contents}
+.introw{display:flex;flex-wrap:nowrap;align-items:center;gap:10px}
+.introw .inp{flex:1;min-width:0}
+.dsec-focus .rn.ftn{white-space:normal;text-align:left;overflow:visible}
+@media (min-width:900px){
+  .dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:22px 26px;align-items:start;width:100%;max-width:1360px;margin-inline:auto}
+  .dmain,.drail{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .drail{position:sticky;top:84px}
+  .dmain>.dsec-cap{order:-3}.dmain>.dsec-rem{order:-2}.dmain>.dsec-closed{order:-1}
+  .dsec-cap{background:none;border:0;box-shadow:none;overflow:visible}
+  .dsec-cap>.card{padding:14px 16px}
+  .drail .dhero{padding:20px 22px;gap:18px}
+  .drail .dhero .pc svg{width:104px;height:104px}
+  .drail .dnum{font-size:44px}
+  .drail .dsec-habits .dlist{max-height:calc(100vh - 360px);min-height:260px;overflow-y:auto}
+  .dsec-focus .dlist,.dsec-closed .dlist{max-height:none;overflow:visible}
+  .dsec-focus .drow{padding:14px 18px}
+  .dact{padding:22px 24px;display:grid;gap:18px}
+  .dact .dh{margin:0}
+  .dact .dh h2{font-size:22px;line-height:1.25}
+  .dact .bc{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+}
+@media (min-width:1400px){.drail{top:116px}.drail .dsec-habits .dlist{max-height:calc(100vh - 400px)}}
 </style></head><body><div id="app"></div><div id="gate"></div><div id="modal"></div><div id="pop"></div>
 <script>
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>Math.random().toString(36).slice(2,9);
@@ -1451,7 +1474,7 @@ function activeFull(t){const p=prog(t),a=actv(t),bl=t.scopes.filter(s=>s!==a&&!s
 <div class="bc"><div class="card"><div class="row pad"><b>Backlog</b><span class="pill">${bl.length}</span><span class="m">Hidden from Today until you pick one</span></div>${bl.map(s=>`<div class="row srow"><span style="flex:1"><button class="rn" data-a="renS" data-s="${s.id}" aria-label="Rename ${esc(s.name)}">${esc(s.name)}</button> <span class="m">· ${s.subs.length} actionables</span></span><button class="pb" data-a="mkAct" data-s="${s.id}">Make active</button></div>${fxBlock('s',s.id,'',true,'fxpv')}`).join('')}</div>${dn.length?`<div class="card"><div class="row pad"><b>Completed</b><span class="pill">${dn.length}</span></div>${dn.map(compRow).join('')}</div>`:''}</div>${DT()?`<button class="btn" data-a="addS">${I.pl} Add Scope</button>`:''}`}
 function dashActive(){const cl=L('closed'),t=cur();
 if(!t)return `<div class="card pad"><b class="ct">No active task</b><p class="m" style="margin:8px 0 12px">${cl.length?'Tap one task to start working on it.':'Your Closed list is empty. Swap a task in from the Open list.'}</p>${cl.length?cl.map(x=>`<button class="pb g2" style="width:100%;margin-top:8px;text-align:left" data-a="selT" data-id="${x.id}">${esc(x.name)}</button>`).join(''):'<button class="pb fill" data-a="goLists">Open lists</button>'}</div>`;
-return activeFull(t)}
+return '<div class="dact">'+activeFull(t)+'</div>'}
 function vDash(){
 const t=today(),lg=S.log[t]||{},hs=S.habits.filter(h=>due(h,new Date())),n=hs.filter(h=>lg[h.id]).length,p=hs.length?Math.round(n/hs.length*100):0;
 const cl=L('closed'),P=S.plan||newPlan(),live=ACT.filter(x=>!x.dismiss),it=P.ints.reduce((a,x)=>a+x.m,0);
@@ -1461,15 +1484,17 @@ const th=P.focus.length?`<div class="card dlist">${three}<div class="drow"><span
 const rd=cl.filter(ready),ev=new Date().getHours()>=17&&P.focus.length;
 const prm=rd.map(x=>`<div class="drow"><span class="dt">${esc(x.name)}</span><span class="m dts">looks done</span><button class="pb sm" data-a="arch" data-id="${x.id}">Archive</button></div>`).join('')+(ev?`<div class="drow"><span class="dt">Evening review</span><button class="pb g2" data-a="rev">Review</button></div>`:'');
 return head('Today')+`<div class="dash">
-<div class="dband dband1"><div class="card hero dhero"><div class="pc">${ring(p,124,11,p+'%',34,p===0?'rgba(255,255,255,.26)':undefined)}</div><div class="dhc"><div class="hl3">Habits today</div><div class="dnum">${n}<span class="dsub">/ ${hs.length}</span></div><div class="m">${hs.length?(n>=hs.length?'Everything is done for today':(hs.length-n)+' habit'+(hs.length-n>1?'s':'')+' still to go'):'Nothing is scheduled today'}</div></div></div></div>
-<div class="dband dband2">
+<div class="dmain">
 <section class="dsec dsec-cap"><div class="card pad"><div class="row introw"><input class="inp" id="qc" placeholder="Capture an idea. Press Enter." aria-label="Quick capture to Open list" autocomplete="off"><button class="pb fill" data-a="qcAdd">Add</button></div></div></section>
+${live.length?`<section class="dsec dsec-rem"><div class="dsech"><h2>Reminders</h2></div><div class="drem">${live.map(x=>nHtml(x,1)).join('')}</div></section>`:''}
+${prm?`<section class="dsec dsec-closed"><div class="dsech"><h2>Needs you</h2></div><div class="card dlist">${prm}</div></section>`:''}
 <section class="dsec dsec-focus"><div class="dsech"><h2>Today’s 3</h2><span class="row" style="gap:14px">${P.focus.length?'<button class="lnk" data-a="pickF">Change</button>':''}<button class="lnk" data-a="goLists">Tasks</button></span></div>${th}</section>
 <section class="dsec dsec-active"><div class="dsech"><h2>Active task</h2></div>${dashActive()}</section>
-<section class="dsec dsec-habits"><div class="dsech"><h2>Habits</h2></div><div class="card dlist">${hrows||'<p class="m pad">No habits scheduled today.</p>'}</div></section>
-${prm?`<section class="dsec dsec-closed"><div class="dsech"><h2>Needs you</h2></div><div class="card dlist">${prm}</div></section>`:''}
 </div>
-${live.length?`<div class="dband dband3"><section class="dsec dsec-rem"><div class="dsech"><h2>Reminders</h2></div><div class="drem">${live.map(x=>nHtml(x,1)).join('')}</div></section></div>`:''}
+<div class="drail">
+<div class="card hero dhero"><div class="pc">${ring(p,124,11,p+'%',34,p===0?'rgba(255,255,255,.26)':undefined)}</div><div class="dhc"><div class="hl3">Habits today</div><div class="dnum">${n}<span class="dsub">/ ${hs.length}</span></div><div class="m">${hs.length?(n>=hs.length?'Everything is done for today':(hs.length-n)+' habit'+(hs.length-n>1?'s':'')+' still to go'):'Nothing is scheduled today'}</div></div></div>
+<section class="dsec dsec-habits"><div class="dsech"><h2>Habits</h2><span class="m">${n} of ${hs.length}</span></div><div class="card dlist">${hrows||'<p class="m pad">No habits scheduled today.</p>'}</div></section>
+</div>
 </div>`}
 function vRem(){if(UI.rh)return vHelp();const k=UI.rk&&FN(UI.rk)?UI.rk:null,dt=DT(),hb=`<button class="pb g2" data-a="rhelp" data-k="">${I.q} Help</button>`;let top;
 if(dt)top=`<header class="tb"><div class="tbl"><h1>Reminders</h1><span class="m tbd">${dlab()}</span></div><div class="tbm">${hb}</div><div class="tbr"></div></header>`;else if(k)top=`<div class="mh row"><button class="ib sq" data-a="rk" data-k="" aria-label="Back to Reminders">${I.bk}</button><div style="flex:1;min-width:0"><h1 class="mt">${esc(FN(k)[2])}</h1><div class="m">Pop-up settings</div></div>${swh(k,NT(k).on,FN(k)[2])}</div>`;else top=`<div class="top"><div><h1>Reminders</h1><div class="m">Make every pop-up sound like you</div></div>${hb}</div>`;
