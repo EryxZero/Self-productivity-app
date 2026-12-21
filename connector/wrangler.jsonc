@@ -1,0 +1,17 @@
+{
+  "name": "productivity-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  // Not secret. Your Supabase project URL, your user id (Authentication > Users),
+  // and your time zone (habit days and today's plan follow it).
+  "vars": {
+    "SUPABASE_URL": "https://dwjwjgjwnbazwyxvfyaf.supabase.co",
+    "USER_ID": "af5fef90-3946-4e4d-8777-2e901cf3dfd8",
+    "TIMEZONE": "Asia/Manila",
+    // "true" = write tools are on. Any other value = read-only.
+    "ALLOW_WRITES": "true"
+  }
+  // Secrets (set with `wrangler secret put`, never written in this file):
+  //   MCP_TOKEN            long random text, at least 24 characters
+  //   SUPABASE_SERVICE_KEY the service_role key from Project Settings > API
+}
